@@ -1,0 +1,792 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Gbit{% endblock %}
+
+{% block head %}
+<style>
+    .product-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 40px 24px 60px;
+        box-sizing: border-box;
+        min-height: 65vh;
+    }
+
+    .product-back {
+        display: inline-block;
+        margin-bottom: 25px;
+        color: var(--gray);
+        text-decoration: none;
+        font-size: 14px;
+        transition: var(--transition);
+    }
+
+    .product-back:hover {
+        color: var(--black);
+    }
+
+    .product-hero {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        padding: 30px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        animation: productFadeIn 0.45s ease;
+    }
+
+    .product-logo {
+        width: 150px;
+        height: 150px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        box-sizing: border-box;
+        background: var(--light-gray);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
+
+    .product-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .product-logo-placeholder {
+        font-size: 55px;
+        color: var(--gray);
+    }
+
+    .product-hero-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .product-category {
+        display: inline-block;
+        padding: 6px 10px;
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--gray);
+        font-size: 12px;
+    }
+
+    .product-hero-info h1 {
+        margin: 0 0 12px;
+        color: var(--black);
+        font-size: 32px;
+        overflow-wrap: anywhere;
+    }
+
+    .product-description {
+        margin: 0;
+        color: var(--gray);
+        font-size: 15px;
+        line-height: 1.7;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    .product-download {
+        margin-top: 24px;
+        padding: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
+
+    .download-info h2 {
+        margin: 0 0 7px;
+        color: var(--black);
+        font-size: 20px;
+    }
+
+    .download-info p {
+        margin: 0;
+        color: var(--gray);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .download-button {
+        display: inline-block;
+        flex-shrink: 0;
+        padding: 13px 22px;
+        background: var(--black);
+        color: var(--white);
+        border: 1px solid var(--black);
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 14px;
+        transition: var(--transition);
+    }
+
+    .download-button:hover {
+        background: var(--dark);
+        transform: translateY(-2px);
+    }
+
+    .product-section,
+    .product-interactions {
+        margin-top: 25px;
+        padding: 25px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
+
+    .product-section h2,
+    .product-interactions h2 {
+        margin: 0 0 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+        color: var(--black);
+        font-size: 22px;
+    }
+
+    .product-about {
+        color: var(--gray);
+        font-size: 15px;
+        line-height: 1.8;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    .product-details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .product-detail {
+        padding: 15px;
+        background: var(--light-gray);
+        border-radius: 8px;
+        min-width: 0;
+    }
+
+    .product-detail-label {
+        display: block;
+        margin-bottom: 7px;
+        color: var(--gray);
+        font-size: 12px;
+    }
+
+    .product-detail-value {
+        display: block;
+        color: var(--black);
+        font-size: 15px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .product-screenshots {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .product-screenshot {
+        width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+        background: var(--light-gray);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+    }
+
+    .no-screenshots,
+    .comments-empty {
+        color: var(--gray);
+        font-size: 14px;
+    }
+
+    /* Like / Dislike */
+
+    .reaction-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .reaction-button {
+        padding: 11px 18px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--white);
+        color: var(--black);
+        cursor: pointer;
+        font-size: 14px;
+        transition: var(--transition);
+    }
+
+    .reaction-button:hover {
+        transform: translateY(-2px);
+        border-color: var(--black);
+    }
+
+    .reaction-button.active {
+        background: var(--black);
+        color: var(--white);
+        border-color: var(--black);
+    }
+
+    .reaction-button:disabled,
+    .comment-submit:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .interaction-message {
+        min-height: 20px;
+        margin: 10px 0;
+        color: var(--gray);
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Comments */
+
+    .comment-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .comment-input {
+        width: 100%;
+        min-height: 100px;
+        padding: 13px;
+        box-sizing: border-box;
+        resize: vertical;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--white);
+        color: var(--black);
+        font: inherit;
+        font-size: 14px;
+    }
+
+    .comment-input:focus {
+        outline: 2px solid var(--gray);
+        outline-offset: 2px;
+    }
+
+    .comment-submit {
+        align-self: flex-start;
+        padding: 12px 20px;
+        border: 1px solid var(--black);
+        border-radius: 8px;
+        background: var(--black);
+        color: var(--white);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .comment-submit:hover {
+        opacity: 0.8;
+    }
+
+    .comment-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .comment-item {
+        padding: 15px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .comment-header {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 9px;
+    }
+
+    .comment-username {
+        color: var(--black);
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .comment-date {
+        color: var(--gray);
+        font-size: 12px;
+    }
+
+    .comment-text {
+        margin: 0;
+        color: var(--gray);
+        font-size: 14px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    @keyframes productFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 700px) {
+        .product-page {
+            padding: 28px 16px 45px;
+        }
+
+        .product-hero {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 22px;
+        }
+
+        .product-logo {
+            width: 115px;
+            height: 115px;
+        }
+
+        .product-hero-info h1 {
+            font-size: 26px;
+        }
+
+        .product-download {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .download-button {
+            text-align: center;
+        }
+
+        .product-details-grid,
+        .product-screenshots {
+            grid-template-columns: 1fr;
+        }
+
+        .product-section,
+        .product-interactions {
+            padding: 20px;
+        }
+
+        .reaction-buttons {
+            gap: 8px;
+        }
+
+        .reaction-button {
+            padding: 10px 12px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .product-hero {
+            animation: none;
+        }
+
+        .product-back,
+        .download-button,
+        .reaction-button {
+            transition: none;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<main class="product-page">
+
+    <a class="product-back" href="{{ url_for('downloads') }}">
+        &larr; Back to Downloads
+    </a>
+
+    <section class="product-hero">
+        <div class="product-logo">
+            {% if product.logo_url %}
+                <img src="{{ product.logo_url }}" alt="{{ product.name }} logo">
+            {% else %}
+                <span class="product-logo-placeholder" aria-hidden="true">
+                    &#128187;
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="product-hero-info">
+            <span class="product-category">
+                {{ product.category|default('Other', true) }}
+            </span>
+
+            <h1>{{ product.name }}</h1>
+
+            <p class="product-description">{{ product.description|default('No description available.', true) }}</p>
+        </div>
+    </section>
+
+    <section class="product-download">
+        <div class="download-info">
+            <h2>Download {{ product.name }}</h2>
+            <p>
+                Download the product file and follow the installation
+                instructions included with the software.
+            </p>
+        </div>
+
+        <a class="download-button"
+           href="{{ url_for('download_product', product_id=product.id) }}">
+            Download
+        </a>
+    </section>
+
+    <section class="product-section">
+        <h2>About</h2>
+        <div class="product-about">
+            {{ product.description|default('No additional information available.', true) }}
+        </div>
+    </section>
+
+    <section class="product-section">
+        <h2>Product Information</h2>
+
+        <div class="product-details-grid">
+            <div class="product-detail">
+                <span class="product-detail-label">Product Name</span>
+                <span class="product-detail-value">{{ product.name }}</span>
+            </div>
+
+            <div class="product-detail">
+                <span class="product-detail-label">Version</span>
+                <span class="product-detail-value">
+                    {{ product.version|default('1.0.0', true) }}
+                </span>
+            </div>
+
+            <div class="product-detail">
+                <span class="product-detail-label">Category</span>
+                <span class="product-detail-value">
+                    {{ product.category|default('Other', true) }}
+                </span>
+            </div>
+
+            <div class="product-detail">
+                <span class="product-detail-label">File Size</span>
+                <span class="product-detail-value">
+                    {% if product.file_size_mb is defined and product.file_size_mb %}
+                        {{ product.file_size_mb }} MB
+                    {% else %}
+                        Not available
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="product-detail">
+                <span class="product-detail-label">Uploaded By</span>
+                <span class="product-detail-value">
+                    {{ product.uploaded_by|default('Unknown', true) }}
+                </span>
+            </div>
+
+            <div class="product-detail">
+                <span class="product-detail-label">Upload Date</span>
+                <span class="product-detail-value">
+                    {% if product.created_at %}
+                        {{ product.created_at }}
+                    {% else %}
+                        Not available
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="product-section">
+        <h2>Screenshots</h2>
+
+        {% if product.screenshot_urls %}
+            <div class="product-screenshots">
+                {% for screenshot in product.screenshot_urls %}
+                    <img
+                        class="product-screenshot"
+                        src="{{ screenshot }}"
+                        alt="{{ product.name }} screenshot {{ loop.index }}"
+                        loading="lazy"
+                    >
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-screenshots">
+                No screenshots available for this product.
+            </p>
+        {% endif %}
+    </section>
+
+    <!-- Community reactions and comments -->
+    <section class="product-interactions" id="product-interactions">
+        <h2>Community</h2>
+
+        <div class="reaction-buttons">
+            <button type="button" class="reaction-button" id="like-button">
+                👍 Like (<span id="like-count">0</span>)
+            </button>
+
+            <button type="button" class="reaction-button" id="dislike-button">
+                👎 Dislike (<span id="dislike-count">0</span>)
+            </button>
+        </div>
+
+        <p class="interaction-message" id="reaction-message"
+           role="status" aria-live="polite"></p>
+
+        <h2>Comments</h2>
+
+        <form class="comment-form" id="comment-form">
+            <label for="comment-input">Write a comment</label>
+
+            <textarea
+                class="comment-input"
+                id="comment-input"
+                name="comment"
+                maxlength="1000"
+                placeholder="Write your opinion about this product..."
+                required
+            ></textarea>
+
+            <button type="submit" class="comment-submit" id="comment-submit">
+                Post Comment
+            </button>
+        </form>
+
+        <p class="interaction-message" id="comment-message"
+           role="status" aria-live="polite"></p>
+
+        <div class="comment-list" id="comment-list">
+            <p class="comments-empty">Loading comments...</p>
+        </div>
+    </section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const productId = {{ product.id | tojson }};
+    const apiUrl = `/api/products/${productId}`;
+
+    const likeButton = document.getElementById("like-button");
+    const dislikeButton = document.getElementById("dislike-button");
+    const likeCount = document.getElementById("like-count");
+    const dislikeCount = document.getElementById("dislike-count");
+
+    const reactionMessage = document.getElementById("reaction-message");
+    const commentMessage = document.getElementById("comment-message");
+
+    const commentForm = document.getElementById("comment-form");
+    const commentInput = document.getElementById("comment-input");
+    const commentSubmit = document.getElementById("comment-submit");
+    const commentList = document.getElementById("comment-list");
+
+    let currentReaction = null;
+    let busy = false;
+
+    async function request(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: "same-origin",
+            ...options,
+            headers: {
+                ...(options.body ? {
+                    "Content-Type": "application/json"
+                } : {}),
+                ...(options.headers || {})
+            }
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || data.message || "Something went wrong."
+            );
+        }
+
+        return data;
+    }
+
+    function updateReactionButtons() {
+        likeButton.classList.toggle("active", currentReaction === "like");
+        dislikeButton.classList.toggle("active", currentReaction === "dislike");
+
+        likeButton.setAttribute(
+            "aria-pressed",
+            String(currentReaction === "like")
+        );
+
+        dislikeButton.setAttribute(
+            "aria-pressed",
+            String(currentReaction === "dislike")
+        );
+    }
+
+    function showComments(comments) {
+        commentList.replaceChildren();
+
+        if (!Array.isArray(comments) || comments.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "comments-empty";
+            empty.textContent = "No comments yet. Be the first!";
+            commentList.appendChild(empty);
+            return;
+        }
+
+        comments.forEach(function (comment) {
+            const item = document.createElement("article");
+            item.className = "comment-item";
+
+            const header = document.createElement("div");
+            header.className = "comment-header";
+
+            const username = document.createElement("span");
+            username.className = "comment-username";
+            username.textContent = comment.username || "User";
+
+            const date = document.createElement("span");
+            date.className = "comment-date";
+
+            if (comment.created_at) {
+                const parsedDate = new Date(comment.created_at);
+
+                date.textContent = Number.isNaN(parsedDate.getTime())
+                    ? ""
+                    : parsedDate.toLocaleString();
+            }
+
+            const text = document.createElement("p");
+            text.className = "comment-text";
+            text.textContent = comment.comment || "";
+
+            header.append(username, date);
+            item.append(header, text);
+            commentList.appendChild(item);
+        });
+    }
+
+    async function loadInteractions() {
+        try {
+            const data = await request(`${apiUrl}/interactions`);
+
+            likeCount.textContent = data.likes ?? 0;
+            dislikeCount.textContent = data.dislikes ?? 0;
+
+            currentReaction = data.my_reaction || null;
+            updateReactionButtons();
+
+            showComments(data.comments || []);
+        } catch (error) {
+            commentList.replaceChildren();
+
+            const message = document.createElement("p");
+            message.className = "comments-empty";
+            message.textContent = "Could not load comments: " + error.message;
+
+            commentList.appendChild(message);
+        }
+    }
+
+    async function sendReaction(reaction) {
+        if (busy) return;
+
+        busy = true;
+        likeButton.disabled = true;
+        dislikeButton.disabled = true;
+        reactionMessage.textContent = "";
+
+        try {
+            const data = await request(`${apiUrl}/reaction`, {
+                method: "POST",
+                body: JSON.stringify({ reaction: reaction })
+            });
+
+            currentReaction = data.my_reaction || null;
+
+            likeCount.textContent = data.likes ?? 0;
+            dislikeCount.textContent = data.dislikes ?? 0;
+
+            updateReactionButtons();
+            reactionMessage.textContent = "Reaction updated.";
+        } catch (error) {
+            reactionMessage.textContent = error.message;
+            await loadInteractions();
+        } finally {
+            busy = false;
+            likeButton.disabled = false;
+            dislikeButton.disabled = false;
+        }
+    }
+
+    likeButton.addEventListener("click", function () {
+        sendReaction("like");
+    });
+
+    dislikeButton.addEventListener("click", function () {
+        sendReaction("dislike");
+    });
+
+    commentForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const comment = commentInput.value.trim();
+
+        if (!comment) {
+            commentMessage.textContent = "Please write a comment.";
+            return;
+        }
+
+        if (comment.length > 1000) {
+            commentMessage.textContent =
+                "Your comment cannot exceed 1000 characters.";
+            return;
+        }
+
+        commentSubmit.disabled = true;
+        commentMessage.textContent = "";
+
+        try {
+            await request(`${apiUrl}/comments`, {
+                method: "POST",
+                body: JSON.stringify({ comment: comment })
+            });
+
+            commentInput.value = "";
+            commentMessage.textContent = "Comment posted successfully.";
+
+            await loadInteractions();
+        } catch (error) {
+            commentMessage.textContent = error.message;
+        } finally {
+            commentSubmit.disabled = false;
+        }
+    });
+
+    loadInteractions();
+});
+</script>
+{% endblock %}

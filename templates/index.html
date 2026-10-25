@@ -1,0 +1,301 @@
+
+{% extends "base.html" %}
+
+{% block title %}Gbit - Free Software Downloads{% endblock %}
+
+{% block head %}
+<style>
+    body {
+        overflow-x: hidden;
+    }
+
+    .nav {
+        animation: navbarEnter 0.7s ease both;
+    }
+
+    .esas {
+        animation: contentEnter 0.8s ease 0.15s both;
+    }
+
+    .kart {
+        opacity: 0;
+        animation: cardEnter 0.65s ease forwards;
+    }
+
+    .kart:nth-child(1) {
+        animation-delay: 0.35s;
+    }
+
+    .kart:nth-child(2) {
+        animation-delay: 0.5s;
+    }
+
+    .kart:nth-child(3) {
+        animation-delay: 0.65s;
+    }
+
+    .support {
+        animation: contentEnter 0.8s ease 0.75s both;
+    }
+
+    .site-footer {
+        animation: footerEnter 0.8s ease 0.9s both;
+    }
+
+    @keyframes navbarEnter {
+        from {
+            opacity: 0;
+            transform: translateY(-25px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes contentEnter {
+        from {
+            opacity: 0;
+            transform: translateY(25px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes cardEnter {
+        from {
+            opacity: 0;
+            transform: translateY(35px) scale(0.97);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes footerEnter {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    .nav .logo {
+        color: #FFFFFF;
+        font-size: 29px;
+        font-weight: bold;
+        letter-spacing: -1.5px;
+        transition: 0.25s ease;
+    }
+
+    .nav .logo:hover {
+        color: #BBBBBB;
+    }
+
+    .kart {
+        transition:
+            transform 0.25s ease,
+            box-shadow 0.25s ease,
+            border-color 0.25s ease;
+    }
+
+    .kart:hover {
+        transform: translateY(-7px);
+    }
+
+    .kart button,
+    .problemButtons button {
+        transition: 0.25s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-delay: 0ms !important;
+            transition-duration: 0.01ms !important;
+        }
+
+        .kart {
+            opacity: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="esas">
+    <h1>Welcome to Gbit</h1>
+    <p>Your software world starts here. Get free apps and useful tools.</p>
+</div>
+
+<section class="kartlar">
+
+    <div class="kart">
+        <div class="sekil">💻</div>
+        <h3>Windows Apps</h3>
+        <p>Get apps for your Windows computer.</p>
+        <button class="Comp">Download</button>
+    </div>
+
+    <div class="kart">
+        <div class="sekil">📱</div>
+        <h3>Android Apps</h3>
+        <p>Get free apps and games for your phone.</p>
+        <button class="Mob">Download</button>
+    </div>
+
+    <div class="kart">
+        <div class="sekil">🎮</div>
+        <h3>PC Games</h3>
+        <p>Discover games for your computer.</p>
+        <button class="Gam">View Games</button>
+    </div>
+
+</section>
+
+<section class="support">
+
+    <h2>Common Problems</h2>
+    <p>Choose your problem to see a possible solution.</p>
+
+    <div class="problemButtons">
+        <button onclick="ShowSolution('download')">
+            Download does not start
+        </button>
+
+        <button onclick="ShowSolution('slow')">
+            Download is slow
+        </button>
+
+        <button onclick="ShowSolution('install')">
+            Installation did not work
+        </button>
+
+        <button onclick="ShowSolution('login')">
+            I cannot log in
+        </button>
+
+        <button onclick="ShowSolution('virus')">
+            Antivirus stopped the file
+        </button>
+
+        <button onclick="ShowSolution('missing')">
+            DLL file is missing
+        </button>
+    </div>
+
+    <div class="solutionBox">
+        <h3>Help</h3>
+        <p id="solutionText">
+            Click a button to see the help.
+        </p>
+    </div>
+
+</section>
+
+<footer class="site-footer">
+
+    <div class="footer-container">
+
+        <div class="footer-column brand-info">
+            <h3 style="color: #FFFFFF;">Gbit</h3>
+            <p>
+                Discover useful software, applications and games
+                in one place.
+            </p>
+        </div>
+
+        <div class="footer-column">
+            <h4>Contact Us</h4>
+
+            <ul>
+                <li>Email: cahidkr@gamil.com</li>
+
+                <li>
+                    <a href="https://www.youtube.com/@Fuhlerz"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        YouTube Channel
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>&copy; 2026 Gbit. All rights reserved.</p>
+    </div>
+
+</footer>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='Elements.js') }}" defer></script>
+<script src="{{ url_for('static', filename='DowloadElement.js') }}" defer></script>
+
+<script>
+    const Comp = document.getElementsByClassName("Comp");
+    const Mob = document.getElementsByClassName("Mob");
+    const Gam = document.getElementsByClassName("Gam");
+
+    Comp[0].addEventListener("click", function () {
+        localStorage.setItem("Secilmis", "Computer");
+        window.location.href = "{{ url_for('downloads') }}";
+    });
+
+    Mob[0].addEventListener("click", function () {
+        localStorage.setItem("Secilmis", "Mobil");
+        window.location.href = "{{ url_for('downloads') }}";
+    });
+
+    Gam[0].addEventListener("click", function () {
+        localStorage.setItem("Secilmis", "Game");
+        window.location.href = "{{ url_for('downloads') }}";
+    });
+
+    function ShowSolution(problem) {
+        const text = document.getElementById("solutionText");
+
+        switch (problem) {
+            case "download":
+                text.textContent =
+                    "Check your internet connection. Then try downloading again.";
+                break;
+
+            case "slow":
+                text.textContent =
+                    "Close other downloads and check your internet connection.";
+                break;
+
+            case "install":
+                text.textContent =
+                    "Check the installation instructions and make sure the file is compatible with your computer.";
+                break;
+
+            case "login":
+                text.textContent =
+                    "Check your username and password. If you forgot your password, use the password recovery option.";
+                break;
+
+            case "virus":
+                text.textContent =
+                    "Your antivirus may have blocked the file. Only open files from trusted sources and check the security warning before continuing.";
+                break;
+
+            case "missing":
+                text.textContent =
+                    "Check which DLL file is missing. Install the required official software package instead of downloading random DLL files.";
+                break;
+        }
+    }
+</script>
+{% endblock %}

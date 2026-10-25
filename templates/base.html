@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Gbit{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='Css.css') }}">
+
+    <link rel="icon"
+          href="{{ url_for('static', filename='LOGO.png') }}"
+          type="image/png">
+
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    <nav class="nav">
+        <div class="logo">Gbit</div>
+
+        <ul class="menu">
+            <li>
+                <a href="{{ url_for('home') }}">Home</a>
+            </li>
+            <li>
+                <a href="{{ url_for('downloads') }}">Downloads</a>
+            </li>
+            <li>
+                <a href="{{ url_for('support') }}">Support</a>
+            </li>
+        </ul>
+
+        <div class="user-menu">
+           <a class="upload-btn"
+   href="{{ url_for('upload') }}"
+   style="text-decoration: none;">
+    Upload Product
+</a>
+            <a class="giris"
+               id="GirisButon"
+               href="{{ url_for('login') }}"
+               style="text-decoration: none;">
+                Login
+            </a>
+
+            <button class="logout-btn"
+                    id="LogoutButon"
+                    type="button"
+                    hidden>
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    {% block content %}{% endblock %}
+
+    <script src="{{ url_for('static', filename='User.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

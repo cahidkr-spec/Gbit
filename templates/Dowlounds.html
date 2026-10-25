@@ -1,0 +1,388 @@
+<escape>{% extends "base.html" %}
+
+{% block title %}Downloads - Gbit{% endblock %}
+
+{% block content %}
+
+<style>
+    .downloads-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 24px 60px;
+        min-height: 65vh;
+        box-sizing: border-box;
+    }
+
+    .downloads-header {
+        text-align: center;
+        margin-bottom: 30px;
+        animation: downloadsFadeIn 0.5s ease;
+    }
+
+    .downloads-header h1 {
+        font-size: 36px;
+        margin: 0 0 12px;
+        color: var(--black);
+    }
+
+    .downloads-header p {
+        margin: 0;
+        color: var(--gray);
+        font-size: 15px;
+    }
+
+    .downloads-search {
+        max-width: 600px;
+        margin: 28px auto 35px;
+    }
+
+    .downloads-search input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px 18px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        outline: none;
+        background: var(--white);
+        color: var(--black);
+        font-size: 15px;
+        transition: var(--transition);
+    }
+
+    .downloads-search input:focus {
+        border-color: var(--gray);
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .downloads-count {
+        margin-bottom: 18px;
+        color: var(--gray);
+        font-size: 14px;
+    }
+
+    .downloads-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .product-card-link {
+        display: block;
+        min-width: 0;
+        color: inherit;
+        text-decoration: none;
+        animation: downloadsFadeIn 0.45s ease;
+    }
+
+    .product-card {
+        height: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        transition: var(--transition);
+    }
+
+    .product-card-link:hover .product-card {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow);
+    }
+
+    .product-card-image {
+        height: 180px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        box-sizing: border-box;
+        background: var(--light-gray);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .product-card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .product-placeholder {
+        font-size: 48px;
+        color: var(--gray);
+    }
+
+    .product-card-body {
+        padding: 20px;
+    }
+
+    .product-category {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 5px 9px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--gray);
+        font-size: 12px;
+    }
+
+    .product-card-body h2 {
+        margin: 0 0 10px;
+        font-size: 20px;
+        color: var(--black);
+        overflow-wrap: anywhere;
+    }
+
+    .product-description {
+        margin: 0;
+        color: var(--gray);
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+
+    .product-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid var(--border);
+    }
+
+    .product-version {
+        color: var(--gray);
+        font-size: 12px;
+    }
+
+    .view-product {
+        display: inline-block;
+        padding: 9px 13px;
+        background: var(--black);
+        color: var(--white);
+        border-radius: 7px;
+        font-size: 13px;
+        white-space: nowrap;
+        transition: var(--transition);
+    }
+
+    .product-card-link:hover .view-product {
+        background: var(--dark);
+    }
+
+    .downloads-empty {
+        grid-column: 1 / -1;
+        padding: 50px 20px;
+        text-align: center;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
+
+    .downloads-empty h2 {
+        margin: 0 0 10px;
+        color: var(--black);
+        font-size: 22px;
+    }
+
+    .downloads-empty p {
+        margin: 0;
+        color: var(--gray);
+        font-size: 14px;
+    }
+
+    .product-card-link[hidden] {
+        display: none;
+    }
+
+    @keyframes downloadsFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 900px) {
+        .downloads-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .downloads-page {
+            padding: 30px 16px 45px;
+        }
+
+        .downloads-header h1 {
+            font-size: 29px;
+        }
+
+        .downloads-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .product-card-image {
+            height: 160px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .product-card-link,
+        .downloads-header {
+            animation: none;
+        }
+
+        .product-card,
+        .view-product,
+        .downloads-search input {
+            transition: none;
+        }
+    }
+</style>
+
+<main class="downloads-page">
+
+    <header class="downloads-header">
+        <h1>Downloads</h1>
+        <p>Discover and download useful software and applications.</p>
+    </header>
+
+    <div class="downloads-search">
+        <input
+            type="search"
+            id="productSearch"
+            placeholder="Search products..."
+            aria-label="Search products"
+            autocomplete="off"
+        >
+    </div>
+
+    <div class="downloads-count" id="productCount" aria-live="polite">
+        {{ products|length }} products
+    </div>
+
+    <section class="downloads-grid" id="productsGrid">
+
+        {% for product in products %}
+
+        <a
+            class="product-card-link"
+            href="{{ url_for('product_details', product_id=product.id) }}"
+            data-name="{{ product.name|lower }}"
+            data-description="{{ product.description|lower }}"
+            data-category="{{ product.category|default('Other', true)|lower }}"
+        >
+            <article class="product-card">
+
+                <div class="product-card-image">
+
+                    {% if product.logo_url %}
+                    <img
+                        src="{{ product.logo_url }}"
+                        alt="{{ product.name }} logo"
+                        loading="lazy"
+                    >
+                    {% else %}
+                    <div class="product-placeholder" aria-hidden="true">
+                        &#128187;
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="product-card-body">
+
+                    <span class="product-category">
+                        {{ product.category|default('Other', true) }}
+                    </span>
+
+                    <h2>{{ product.name }}</h2>
+
+                    <p class="product-description">
+                        {% if product.description %}
+                            {{ product.description|truncate(140, true, '...') }}
+                        {% else %}
+                            No description available.
+                        {% endif %}
+                    </p>
+
+                    <div class="product-card-footer">
+
+                        <span class="product-version">
+                            Version {{ product.version|default('1.0.0', true) }}
+                        </span>
+
+                        <span class="view-product">
+                            View Product &rarr;
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </article>
+        </a>
+
+        {% else %}
+
+        <div class="downloads-empty" id="emptyProducts">
+            <h2>No products yet</h2>
+            <p>There are no products available right now. Please check back later.</p>
+        </div>
+
+        {% endfor %}
+
+        <div class="downloads-empty" id="noSearchResults" hidden>
+            <h2>No products found</h2>
+            <p>Try another search term.</p>
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const productSearch = document.getElementById("productSearch");
+    const productCards = document.querySelectorAll(".product-card-link");
+    const productCount = document.getElementById("productCount");
+    const noSearchResults = document.getElementById("noSearchResults");
+
+    productSearch.addEventListener("input", function () {
+        const searchText = this.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        productCards.forEach(function (card) {
+            const name = card.dataset.name || "";
+            const description = card.dataset.description || "";
+            const category = card.dataset.category || "";
+
+            const matches =
+                name.includes(searchText) ||
+                description.includes(searchText) ||
+                category.includes(searchText);
+
+            card.hidden = !matches;
+
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        productCount.textContent =
+            visibleCount + (visibleCount === 1 ? " product" : " products");
+
+        noSearchResults.hidden =
+            visibleCount !== 0 || productCards.length === 0;
+    });
+</script>
+{% endblock %}</escape>

@@ -1,0 +1,648 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Product | Gbit{% endblock %}
+
+{% block content %}
+
+<style>
+.upload-container {
+    max-width: 760px;
+    margin: 50px auto;
+    padding: 0 20px;
+}
+
+.upload-header {
+    margin-bottom: 30px;
+    animation: downloadsFadeIn 0.5s ease both;
+}
+
+.upload-header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.upload-header p {
+    color: #888;
+    font-size: 15px;
+}
+
+.upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    animation: downloadsFadeIn 0.45s ease both;
+}
+
+.upload-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: downloadsFadeIn 0.5s ease both;
+}
+
+.upload-group label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.upload-group input[type="text"],
+.upload-group textarea,
+.upload-group select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    background: var(--white);
+    color: var(--black);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.upload-group input[type="text"]:focus,
+.upload-group textarea:focus,
+.upload-group select:focus {
+    border-color: var(--gray);
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.04);
+}
+
+.upload-group select {
+    cursor: pointer;
+}
+
+.upload-group textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.upload-group input::placeholder,
+.upload-group textarea::placeholder {
+    color: #888;
+}
+
+.file-upload-box {
+    border: 1px dashed #555;
+    border-radius: 10px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.file-upload-box:hover {
+    border-color: #999;
+    background: rgba(128, 128, 128, 0.05);
+}
+
+.file-upload-box .upload-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.file-upload-box p {
+    margin: 6px 0;
+    font-size: 14px;
+}
+
+.file-upload-box .file-hint {
+    color: #888;
+    font-size: 12px;
+}
+
+.file-name {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #888;
+    overflow-wrap: anywhere;
+}
+
+.logo-preview {
+    display: none;
+    margin-top: 15px;
+    justify-content: center;
+}
+
+.logo-preview img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+}
+
+.screenshots-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.screenshot-item {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px;
+    background: var(--white);
+}
+
+.screenshot-item img {
+    width: 100%;
+    height: 95px;
+    display: block;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.screenshot-item p {
+    margin: 8px 0 0;
+    font-size: 11px;
+    color: var(--gray);
+    overflow-wrap: anywhere;
+}
+
+.upload-submit {
+    width: 100%;
+    min-height: 50px;
+    padding: 15px;
+    border: 1px solid #fff;
+    border-radius: 8px;
+    background: #fff;
+    color: #000;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.upload-submit:hover {
+    opacity: 0.85;
+    transform: translateY(-1px);
+}
+
+.upload-submit:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
+}
+
+.upload-submit.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.upload-spinner {
+    width: 17px;
+    height: 17px;
+    border: 2px solid #c8c8c8;
+    border-top-color: #111;
+    border-radius: 50%;
+    box-sizing: border-box;
+    display: none;
+    flex-shrink: 0;
+    animation: uploadSpin 0.7s linear infinite;
+}
+
+@keyframes uploadSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes downloadsFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.upload-message {
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.upload-message.success {
+    color: #176534;
+    background: #edf8f0;
+    border-color: #b9e2c4;
+}
+
+.upload-message.error {
+    color: #a12626;
+    background: #fff0f0;
+    border-color: #efc0c0;
+}
+
+@media (max-width: 600px) {
+    .upload-container {
+        margin: 30px auto;
+        padding: 0 16px;
+    }
+
+    .upload-header h1 {
+        font-size: 27px;
+    }
+
+    .file-upload-box {
+        padding: 20px 12px;
+    }
+
+    .screenshots-preview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .upload-header,
+    .upload-form,
+    .upload-group {
+        animation: none;
+    }
+
+    .upload-submit,
+    .upload-group input,
+    .upload-group textarea,
+    .upload-group select {
+        transition: none;
+    }
+}
+</style>
+
+<div class="upload-container">
+
+    <div class="upload-header">
+        <h1>Upload Product</h1>
+        <p>Share your product with the Gbit community.</p>
+    </div>
+
+    {% if upload_message %}
+        <div class="upload-message {% if upload_success %}success{% else %}error{% endif %}">
+            {{ upload_message }}
+        </div>
+    {% endif %}
+
+    <form
+        class="upload-form"
+        action="{{ url_for('upload') }}"
+        method="POST"
+        enctype="multipart/form-data"
+        onsubmit="return validateUploadForm()"
+        novalidate
+    >
+
+        <!-- Product name -->
+        <div class="upload-group">
+            <label for="product-name">Product Name</label>
+
+            <input
+                type="text"
+                id="product-name"
+                name="product_name"
+                placeholder="Enter your product name"
+                maxlength="100"
+                required
+            >
+        </div>
+
+        <!-- Category -->
+        <div class="upload-group">
+            <label for="product-category">Category</label>
+
+            <select
+                id="product-category"
+                name="category"
+                required
+            >
+                <option value="">Select a category</option>
+                <option value="Software">Software</option>
+                <option value="Games">Games</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Education">Education</option>
+                <option value="Multimedia">Multimedia</option>
+                <option value="Security">Security</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <!-- ZIP file -->
+        <div class="upload-group">
+            <label for="product-file">Product File</label>
+
+            <div
+                class="file-upload-box"
+                onclick="document.getElementById('product-file').click()"
+            >
+                <div class="upload-icon">📦</div>
+                <p>Click to select your ZIP file</p>
+                <p class="file-hint">ZIP files only · Maximum 50 MB</p>
+
+                <div class="file-name" id="zip-file-name">
+                    No file selected
+                </div>
+            </div>
+
+            <input
+                type="file"
+                id="product-file"
+                name="product_file"
+                accept=".zip,application/zip"
+                hidden
+                required
+            >
+        </div>
+
+        <!-- Description -->
+        <div class="upload-group">
+            <label for="product-description">Product Description</label>
+
+            <textarea
+                id="product-description"
+                name="product_description"
+                placeholder="Describe your product..."
+                maxlength="5000"
+                required
+            ></textarea>
+        </div>
+
+        <!-- Product logo -->
+        <div class="upload-group">
+            <label for="product-image">Product Logo</label>
+
+            <div
+                class="file-upload-box"
+                onclick="document.getElementById('product-image').click()"
+            >
+                <div class="upload-icon">🖼️</div>
+                <p>Click to select your product logo</p>
+                <p class="file-hint">PNG, JPG or WEBP · Maximum 5 MB</p>
+
+                <div class="file-name" id="image-file-name">
+                    No image selected
+                </div>
+
+                <div class="logo-preview" id="logo-preview">
+                    <img
+                        id="logo-preview-image"
+                        src=""
+                        alt="Product logo preview"
+                    >
+                </div>
+            </div>
+
+            <input
+                type="file"
+                id="product-image"
+                name="product_image"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+                required
+            >
+        </div>
+
+        <!-- Product screenshots -->
+        <div class="upload-group">
+            <label for="product-screenshots">Product Screenshots</label>
+
+            <div
+                class="file-upload-box"
+                onclick="document.getElementById('product-screenshots').click()"
+            >
+                <div class="upload-icon">📸</div>
+                <p>Click to select product screenshots</p>
+                <p class="file-hint">
+                    PNG, JPG or WEBP · Up to 5 images · Maximum 5 MB each
+                </p>
+
+                <div class="file-name" id="screenshots-file-name">
+                    No screenshots selected
+                </div>
+            </div>
+
+            <input
+                type="file"
+                id="product-screenshots"
+                name="product_screenshots"
+                accept="image/png,image/jpeg,image/webp"
+                multiple
+                hidden
+            >
+
+            <div
+                class="screenshots-preview"
+                id="screenshots-preview"
+            ></div>
+        </div>
+
+        <!-- Submit -->
+        <button
+            class="upload-submit"
+            id="upload-submit"
+            type="submit"
+        >
+            <span
+                class="upload-spinner"
+                id="upload-spinner"
+            ></span>
+
+            <span id="upload-button-text">Upload Product</span>
+        </button>
+
+    </form>
+</div>
+
+<script>
+const zipInput = document.getElementById("product-file");
+const imageInput = document.getElementById("product-image");
+const screenshotsInput = document.getElementById("product-screenshots");
+const categoryInput = document.getElementById("product-category");
+
+const zipFileName = document.getElementById("zip-file-name");
+const imageFileName = document.getElementById("image-file-name");
+const screenshotsFileName = document.getElementById("screenshots-file-name");
+
+const logoPreview = document.getElementById("logo-preview");
+const logoPreviewImage = document.getElementById("logo-preview-image");
+const screenshotsPreview = document.getElementById("screenshots-preview");
+
+const productName = document.getElementById("product-name");
+const productDescription = document.getElementById("product-description");
+
+const uploadButton = document.getElementById("upload-submit");
+const uploadSpinner = document.getElementById("upload-spinner");
+const uploadButtonText = document.getElementById("upload-button-text");
+
+const allowedExtensions = [".png", ".jpg", ".jpeg", ".webp"];
+const maxImageSize = 5 * 1024 * 1024;
+
+zipInput.addEventListener("change", function () {
+    zipFileName.textContent = this.files.length
+        ? this.files[0].name
+        : "No file selected";
+});
+
+imageInput.addEventListener("change", function () {
+    if (logoPreviewImage.dataset.objectUrl) {
+        URL.revokeObjectURL(logoPreviewImage.dataset.objectUrl);
+        delete logoPreviewImage.dataset.objectUrl;
+    }
+
+    if (!this.files.length) {
+        imageFileName.textContent = "No image selected";
+        logoPreview.style.display = "none";
+        logoPreviewImage.removeAttribute("src");
+        return;
+    }
+
+    const file = this.files[0];
+
+    imageFileName.textContent = file.name;
+
+    const objectUrl = URL.createObjectURL(file);
+
+    logoPreviewImage.src = objectUrl;
+    logoPreviewImage.dataset.objectUrl = objectUrl;
+    logoPreview.style.display = "flex";
+});
+
+screenshotsInput.addEventListener("change", function () {
+    screenshotsPreview.replaceChildren();
+
+    const files = Array.from(this.files);
+
+    if (files.length === 0) {
+        screenshotsFileName.textContent = "No screenshots selected";
+        return;
+    }
+
+    screenshotsFileName.textContent =
+        files.length + " screenshot(s) selected";
+
+    files.forEach(function (file) {
+        const item = document.createElement("div");
+        item.className = "screenshot-item";
+
+        const img = document.createElement("img");
+        img.alt = file.name;
+        img.src = URL.createObjectURL(file);
+
+        const name = document.createElement("p");
+        name.textContent = file.name;
+
+        item.appendChild(img);
+        item.appendChild(name);
+        screenshotsPreview.appendChild(item);
+    });
+});
+
+function validateUploadForm() {
+    const name = productName.value.trim();
+    const description = productDescription.value.trim();
+
+    if (!name) {
+        alert("Please enter a product name.");
+        productName.focus();
+        return false;
+    }
+
+    if (!categoryInput.value) {
+        alert("Please select a category.");
+        categoryInput.focus();
+        return false;
+    }
+
+    if (!zipInput.files.length) {
+        alert("Please select a ZIP file.");
+        zipInput.click();
+        return false;
+    }
+
+    const zipFile = zipInput.files[0];
+    const zipExtension = zipFile.name
+        .substring(zipFile.name.lastIndexOf("."))
+        .toLowerCase();
+
+    if (zipExtension !== ".zip") {
+        alert("Please select a ZIP file.");
+        zipInput.value = "";
+        zipFileName.textContent = "No file selected";
+        return false;
+    }
+
+    if (zipFile.size > 50 * 1024 * 1024) {
+        alert("The ZIP file must not exceed 50 MB.");
+        return false;
+    }
+
+    if (!description) {
+        alert("Please enter a product description.");
+        productDescription.focus();
+        return false;
+    }
+
+    if (!imageInput.files.length) {
+        alert("Please select a product logo.");
+        imageInput.click();
+        return false;
+    }
+
+    const logoFile = imageInput.files[0];
+    const logoExtension = logoFile.name
+        .substring(logoFile.name.lastIndexOf("."))
+        .toLowerCase();
+
+    if (!allowedExtensions.includes(logoExtension)) {
+        alert("Logo must be PNG, JPG, JPEG or WEBP.");
+        return false;
+    }
+
+    if (logoFile.size > maxImageSize) {
+        alert("The logo must not exceed 5 MB.");
+        return false;
+    }
+
+    const screenshots = Array.from(screenshotsInput.files);
+
+    if (screenshots.length > 5) {
+        alert("You can select a maximum of 5 screenshots.");
+        return false;
+    }
+
+    for (const file of screenshots) {
+        const extension = file.name
+            .substring(file.name.lastIndexOf("."))
+            .toLowerCase();
+
+        if (!allowedExtensions.includes(extension)) {
+            alert("Screenshots must be PNG, JPG, JPEG or WEBP.");
+            return false;
+        }
+
+        if (file.size > maxImageSize) {
+            alert(file.name + " exceeds the 5 MB limit.");
+            return false;
+        }
+    }
+
+    uploadButton.disabled = true;
+    uploadButton.classList.add("loading");
+    uploadSpinner.style.display = "block";
+    uploadButtonText.textContent = "Uploading...";
+
+    return true;
+}
+</script>
+
+{% endblock %}

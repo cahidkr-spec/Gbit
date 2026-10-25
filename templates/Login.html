@@ -1,0 +1,349 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login / Register | Gbit{% endblock %}
+
+{% block head %}
+<style>
+    body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: #F2F2F2;
+        overflow-x: hidden;
+    }
+
+    @keyframes appear {
+        from {
+            opacity: 0;
+            transform: translateY(22px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .login-main {
+        flex: 1;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 55px 18px;
+    }
+
+    .box {
+        width: 100%;
+        max-width: 430px;
+        padding: 36px 32px;
+        background: #FFFFFF;
+        border: 1px solid #E2E2E2;
+        border-radius: 12px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
+        animation: appear 0.65s ease 0.12s both;
+        transition: box-shadow 0.25s ease,
+                    border-color 0.25s ease;
+    }
+
+    .box:hover {
+        border-color: #D2D2D2;
+        box-shadow: 0 13px 35px rgba(0, 0, 0, 0.09);
+    }
+
+    .brand {
+        text-align: center;
+        margin-bottom: 30px;
+        animation: fadeIn 0.7s ease 0.25s both;
+    }
+
+    .brand .logo {
+        display: inline-block;
+        color: #111111;
+        font-size: 30px;
+        font-weight: bold;
+        letter-spacing: -1px;
+    }
+
+    .brand p {
+        color: #666666;
+        font-size: 13px;
+        margin-top: 8px;
+    }
+
+    .box h2 {
+        text-align: center;
+        color: #111111;
+        font-size: 27px;
+        letter-spacing: -0.5px;
+        margin-bottom: 8px;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #666666;
+        font-size: 13px;
+        margin-bottom: 27px;
+        line-height: 1.8;
+    }
+
+    .input-group {
+        margin-bottom: 18px;
+    }
+
+    .input-group label {
+        display: block;
+        color: #333333;
+        font-size: 12px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .box input {
+        display: block;
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #DDDDDD;
+        border-radius: 7px;
+        background: #FAFAFA;
+        color: #222222;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.25s ease,
+                    background 0.25s ease,
+                    box-shadow 0.25s ease,
+                    transform 0.25s ease;
+    }
+
+    .box input::placeholder {
+        color: #999999;
+    }
+
+    .box input:focus {
+        border-color: #555555;
+        background: #FFFFFF;
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+        transform: translateY(-1px);
+    }
+
+    .btn {
+        display: block;
+        width: 100%;
+        padding: 12px 20px;
+        margin-top: 8px;
+        background: #222222;
+        color: #FFFFFF;
+        border: 1px solid #222222;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.25s ease,
+                    color 0.25s ease,
+                    transform 0.25s ease,
+                    box-shadow 0.25s ease;
+    }
+
+    .btn:hover {
+        background: #FFFFFF;
+        color: #111111;
+        border-color: #111111;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 16px rgba(0, 0, 0, 0.09);
+    }
+
+    .btn:active {
+        transform: translateY(0);
+        box-shadow: none;
+    }
+
+    .toggle {
+        text-align: center;
+        margin-top: 23px;
+        color: #666666;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .toggle span {
+        color: #222222;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        transition: color 0.25s ease;
+    }
+
+    .toggle span:hover {
+        color: #777777;
+    }
+
+    .footer-text {
+        text-align: center;
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #EEEEEE;
+        color: #999999;
+        font-size: 11px;
+    }
+
+    .login-main button:focus-visible,
+    .login-main input:focus-visible,
+    .toggle span:focus-visible {
+        outline: 2px solid #777777;
+        outline-offset: 4px;
+    }
+
+    @media (max-width: 768px) {
+        .login-main {
+            padding: 38px 18px;
+        }
+
+        .box {
+            max-width: 400px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .login-main {
+            padding: 28px 14px;
+        }
+
+        .box {
+            padding: 30px 23px;
+            border-radius: 12px;
+        }
+
+        .brand {
+            margin-bottom: 25px;
+        }
+
+        .brand .logo {
+            font-size: 27px;
+        }
+
+        .box h2 {
+            font-size: 24px;
+        }
+
+        .subtitle {
+            margin-bottom: 23px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation: none !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<main class="login-main">
+    <div class="box" id="loginBox">
+
+        <div class="brand">
+            <div class="logo">Gbit</div>
+            <p>Your software world starts here.</p>
+        </div>
+
+        <h2 id="title">Register</h2>
+
+        <p class="subtitle" id="subtitle">
+            Create your account to get started.
+        </p>
+
+        <div class="input-group" id="nameGroup">
+           <label for="name">Username</label>
+            <input
+                type="text"
+                id="name"
+                placeholder="Enter your name"
+                autocomplete="name"
+            >
+        </div>
+
+        <div class="input-group" id="emailGroup">
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                autocomplete="email"
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="new-password"
+            >
+        </div>
+
+        <div class="input-group" id="confirmGroup">
+            <label for="confirmPassword">Confirm Password</label>
+            <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Enter your password again"
+                autocomplete="new-password"
+            >
+        </div>
+
+        <button class="btn" id="actionBtn" type="button">
+            Register
+        </button>
+
+        <div class="toggle" id="toggleText">
+            Already have an account?
+            <span id="toggleAction" tabindex="0" role="button">Login</span>
+        </div>
+
+        <div class="footer-text">
+            © 2026 Gbit. All rights reserved.
+        </div>
+
+    </div>
+</main>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='Js.js') }}"></script>
+
+<script>
+    const loginBox = document.getElementById("loginBox");
+    const toggleAction = document.getElementById("toggleAction");
+
+    if (toggleAction && loginBox) {
+        function animateLoginBox() {
+            loginBox.style.animation = "none";
+            void loginBox.offsetWidth;
+            loginBox.style.animation = "appear 0.4s ease";
+        }
+
+        toggleAction.addEventListener("click", animateLoginBox);
+
+        toggleAction.addEventListener("keydown", function(event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                animateLoginBox();
+            }
+        });
+    }
+</script>
+{% endblock %}
