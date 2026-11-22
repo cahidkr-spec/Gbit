@@ -1374,7 +1374,7 @@ def admin_page():
     if not user or not user.get("is_admin"):
         abort(404)
 
-    return render_template("Admin.html")
+    return render_template("admin.html")
 
 
 # ADMIN: LIST COMMENTS
