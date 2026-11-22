@@ -1,0 +1,961 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Gbit{% endblock %}
+
+{% block content %}
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    /* MAIN CONTAINER */
+
+    .dashboard-container {
+        max-width: 1350px;
+        margin: 0 auto;
+        padding: 40px 25px;
+        color: #eee;
+    }
+
+    /* HEADER */
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 12px;
+
+        padding: 28px;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        margin-bottom: 8px;
+        color: #ffffff !important;
+    }
+
+    .dashboard-header p {
+        color: #999999 !important;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .header-label {
+        background: #252525;
+        border: 1px solid #383838;
+        padding: 9px 15px;
+        border-radius: 7px;
+        color: #bbb;
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+
+    /* STATISTICS */
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .stat-card {
+        position: relative;
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 11px;
+        padding: 23px;
+        transition: 0.25s ease;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        background: #222;
+        border-color: #555;
+        transform: translateY(-3px);
+    }
+
+    .stat-card h3 {
+        color: #999;
+        font-size: 13px;
+        font-weight: 400;
+        margin-bottom: 17px;
+    }
+
+    .stat-card .stat-value {
+        font-size: 30px;
+        font-weight: 650;
+        color: #fff;
+        letter-spacing: -1px;
+    }
+
+    .stat-line {
+        width: 28px;
+        height: 3px;
+        background: #777;
+        border-radius: 5px;
+        margin-top: 17px;
+    }
+
+    /* SECTIONS */
+
+    .dashboard-section {
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 11px;
+        padding: 25px;
+        margin-bottom: 22px;
+        overflow: hidden;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #eee;
+        margin: 0;
+    }
+
+    .section-subtitle {
+        color: #777;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    /* CHART */
+
+    .chart-container {
+        position: relative;
+        height: 310px;
+        width: 100%;
+    }
+
+    /* TABLE */
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+    }
+
+    .products-table th,
+    .products-table td {
+        padding: 17px 13px;
+        text-align: left;
+        border-bottom: 1px solid #303030;
+        font-size: 13px;
+    }
+
+    .products-table th {
+        color: #888;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        background: #202020;
+    }
+
+    .products-table td {
+        color: #ccc;
+    }
+
+    .products-table tbody tr {
+        transition: background 0.2s;
+    }
+
+    .products-table tbody tr:hover {
+        background: #242424;
+    }
+
+    .products-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .product-name {
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .category-label {
+        display: inline-block;
+        padding: 5px 9px;
+        background: #292929;
+        border: 1px solid #3b3b3b;
+        border-radius: 5px;
+        color: #bbb;
+        font-size: 11px;
+    }
+
+    /* ACTION BUTTONS */
+
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .action-btn {
+        display: inline-block;
+        padding: 7px 10px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 11px;
+        border: 1px solid #414141;
+        background: #292929;
+        color: #ddd;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: 0.2s;
+        font-family: inherit;
+    }
+
+    .action-btn:hover {
+        background: #444;
+        border-color: #666;
+        color: #fff;
+    }
+
+    .delete-btn {
+        background: #302020;
+        color: #e98a8a;
+        border: 1px solid #593535;
+    }
+
+    .delete-btn:hover {
+        background: #572626;
+        border-color: #804040;
+        color: #fff;
+    }
+
+    .delete-form {
+        display: inline;
+        margin: 0;
+    }
+
+    /* COMMENTS */
+
+    .comments-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .comment-item {
+        padding: 18px;
+        background: #222;
+        border: 1px solid #303030;
+        border-radius: 8px;
+        transition: 0.2s;
+    }
+
+    .comment-item:hover {
+        border-color: #484848;
+        background: #252525;
+    }
+
+    .comment-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+
+    .comment-user {
+        font-weight: 600;
+        color: #eee;
+        font-size: 13px;
+    }
+
+    .comment-date {
+        color: #777;
+        font-size: 11px;
+    }
+
+    .comment-product {
+        color: #999;
+        font-size: 12px;
+        margin-bottom: 9px;
+    }
+
+    .comment-content {
+        color: #ccc;
+        font-size: 13px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    /* EMPTY STATE */
+
+    .empty-message {
+        color: #777;
+        text-align: center;
+        padding: 45px 20px;
+        font-size: 13px;
+        background: #202020;
+        border: 1px dashed #3b3b3b;
+        border-radius: 8px;
+    }
+
+    /* FOOTER */
+
+    .dashboard-footer {
+        text-align: center;
+        color: #555;
+        padding: 25px 0;
+        font-size: 12px;
+        border-top: 1px solid #292929;
+        margin-top: 10px;
+    }
+
+    /* LOADING SCREEN */
+
+    #gb-loading {
+        position: fixed;
+        inset: 0;
+        background: #111111;
+        z-index: 999999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #gb-loading.hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .loading-logo {
+        font-size: 38px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: 7px;
+        animation: logoPulse 1.2s ease-in-out infinite;
+    }
+
+    .loading-line {
+        width: 160px;
+        height: 3px;
+        background: #303030;
+        margin-top: 25px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .loading-progress {
+        width: 40%;
+        height: 100%;
+        background: #ffffff;
+        border-radius: 10px;
+        animation: loadingMove 1s ease-in-out infinite;
+    }
+
+    .loading-text {
+        margin-top: 17px;
+        color: #777;
+        font-size: 11px;
+        letter-spacing: 3px;
+    }
+
+    @keyframes logoPulse {
+        0%, 100% {
+            opacity: 0.5;
+            transform: scale(0.97);
+        }
+
+        50% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes loadingMove {
+        0% {
+            transform: translateX(-120%);
+        }
+
+        100% {
+            transform: translateX(350%);
+        }
+    }
+
+    /* PAGE ANIMATION */
+
+    .dashboard-container {
+        animation: pageEnter 0.7s ease both;
+    }
+
+    @keyframes pageEnter {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 850px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .dashboard-container {
+            padding: 30px 18px;
+        }
+    }
+
+    @media (max-width: 500px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-header {
+            padding: 20px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 26px;
+        }
+
+        .dashboard-section {
+            padding: 17px;
+        }
+
+        .stat-card {
+            padding: 19px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #gb-loading,
+        .loading-logo,
+        .loading-progress,
+        .dashboard-container {
+            animation: none;
+            transition: none;
+        }
+    }
+</style>
+
+
+<!-- LOADING SCREEN -->
+
+<div id="gb-loading">
+
+    <div class="loading-logo">
+        GBIT
+    </div>
+
+    <div class="loading-line">
+        <div class="loading-progress"></div>
+    </div>
+
+    <div class="loading-text">
+        LOADING DASHBOARD...
+    </div>
+
+</div>
+
+
+<div class="dashboard-container">
+
+    <!-- HEADER -->
+
+    <div class="dashboard-header">
+
+        <div>
+            <h1>Dashboard</h1>
+            <p>Manage your products and track their performance.</p>
+        </div>
+
+        <div class="header-label">
+            GBIT / CONTROL PANEL
+        </div>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Products</h3>
+            <div class="stat-value">{{ total_products }}</div>
+            <div class="stat-line"></div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Views</h3>
+            <div class="stat-value">{{ total_views }}</div>
+            <div class="stat-line"></div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Downloads</h3>
+            <div class="stat-value">{{ total_downloads }}</div>
+            <div class="stat-line"></div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Likes</h3>
+            <div class="stat-value">{{ total_likes }}</div>
+            <div class="stat-line"></div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Dislikes</h3>
+            <div class="stat-value">{{ total_dislikes }}</div>
+            <div class="stat-line"></div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Comments</h3>
+            <div class="stat-value">{{ total_comments }}</div>
+            <div class="stat-line"></div>
+        </div>
+
+    </div>
+
+
+    <!-- ANALYTICS -->
+
+    <div class="dashboard-section">
+
+        <div class="section-header">
+
+            <div>
+                <h2 class="section-title">Analytics</h2>
+                <p class="section-subtitle">
+                    Performance overview for the last 7 days
+                </p>
+            </div>
+
+            <div class="header-label">
+                LAST 7 DAYS
+            </div>
+
+        </div>
+
+        <div class="chart-container">
+            <canvas id="analyticsChart"></canvas>
+        </div>
+
+    </div>
+
+
+    <!-- MY PRODUCTS -->
+
+    <div class="dashboard-section">
+
+        <div class="section-header">
+
+            <div>
+                <h2 class="section-title">My Products</h2>
+                <p class="section-subtitle">
+                    Manage and organize your uploaded products
+                </p>
+            </div>
+
+        </div>
+
+        {% if products %}
+
+        <div class="table-wrapper">
+
+            <table class="products-table">
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Views</th>
+                        <th>Downloads</th>
+                        <th>Likes</th>
+                        <th>Dislikes</th>
+                        <th>Comments</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for product in products %}
+
+                    <tr>
+
+                        <td>
+                            <span class="product-name">
+                                {{ product.name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="category-label">
+                                {{ product.category }}
+                            </span>
+                        </td>
+
+                        <td>{{ product.views }}</td>
+
+                        <td>{{ product.downloads }}</td>
+
+                        <td>{{ product.likes }}</td>
+
+                        <td>{{ product.dislikes }}</td>
+
+                        <td>{{ product.comments }}</td>
+
+                        <td>
+
+                            <div class="action-buttons">
+
+                                <a
+                                    href="{{ url_for('product_details', product_id=product.id) }}"
+                                    class="action-btn"
+                                >
+                                    View
+                                </a>
+
+                                <a
+                                    href="{{ url_for('edit_product', product_id=product.id) }}"
+                                    class="action-btn"
+                                >
+                                    Edit
+                                </a>
+
+                                <a
+                                    href="{{ url_for('change_product_logo', product_id=product.id) }}"
+                                    class="action-btn"
+                                >
+                                    Logo
+                                </a>
+
+                                <a
+                                    href="{{ url_for('change_product_zip', product_id=product.id) }}"
+                                    class="action-btn"
+                                >
+                                    ZIP
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('delete_product', product_id=product.id) }}"
+                                    class="delete-form"
+                                    onsubmit="return confirm('Are you sure you want to delete {{ product.name|e }}? This action cannot be undone.');"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="action-btn delete-btn"
+                                    >
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-message">
+            You haven't uploaded any products yet.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- RECENT COMMENTS -->
+
+    <div class="dashboard-section">
+
+        <div class="section-header">
+
+            <div>
+                <h2 class="section-title">Recent Comments</h2>
+                <p class="section-subtitle">
+                    Latest feedback from your users
+                </p>
+            </div>
+
+        </div>
+
+        {% if recent_comments %}
+
+        <div class="comments-list">
+
+            {% for comment in recent_comments %}
+
+            <div class="comment-item">
+
+                <div class="comment-top">
+
+                    <span class="comment-user">
+                        {{ comment.username }}
+                    </span>
+
+                    <span class="comment-date">
+                        {{ comment.created_at }}
+                    </span>
+
+                </div>
+
+                <div class="comment-product">
+                    On: {{ comment.product_name }}
+                </div>
+
+                <div class="comment-content">
+                    {{ comment.content }}
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-message">
+            No comments yet.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="dashboard-footer">
+        GBIT DASHBOARD
+    </div>
+
+</div>
+
+
+<!-- CHART.JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    const analyticsData = {{ analytics_days | tojson }};
+
+    const chartLabels = analyticsData.map(item => item.label);
+    const chartViews = analyticsData.map(item => item.views);
+    const chartDownloads = analyticsData.map(item => item.downloads);
+
+    const chartElement = document.getElementById("analyticsChart");
+
+    new Chart(chartElement, {
+
+        type: "line",
+
+        data: {
+            labels: chartLabels,
+
+            datasets: [
+
+                {
+                    label: "Views",
+                    data: chartViews,
+                    borderColor: "#ffffff",
+                    backgroundColor: "rgba(255,255,255,0.07)",
+                    borderWidth: 2,
+                    pointBackgroundColor: "#ffffff",
+                    pointBorderColor: "#ffffff",
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    tension: 0.35,
+                    fill: true
+                },
+
+                {
+                    label: "Downloads",
+                    data: chartDownloads,
+                    borderColor: "#777777",
+                    backgroundColor: "rgba(120,120,120,0.06)",
+                    borderWidth: 2,
+                    pointBackgroundColor: "#888888",
+                    pointBorderColor: "#888888",
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    tension: 0.35,
+                    fill: true
+                }
+
+            ]
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+
+                legend: {
+                    position: "top",
+                    align: "end",
+
+                    labels: {
+                        color: "#aaa",
+                        usePointStyle: true,
+                        pointStyle: "circle",
+                        padding: 20,
+
+                        font: {
+                            size: 11
+                        }
+                    }
+                },
+
+                tooltip: {
+                    backgroundColor: "#252525",
+                    titleColor: "#fff",
+                    bodyColor: "#ccc",
+                    borderColor: "#444",
+                    borderWidth: 1,
+                    padding: 12
+                }
+
+            },
+
+            scales: {
+
+                x: {
+                    ticks: {
+                        color: "#888",
+
+                        font: {
+                            size: 11
+                        }
+                    },
+
+                    grid: {
+                        color: "rgba(255,255,255,0.035)"
+                    },
+
+                    border: {
+                        display: false
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        color: "#888",
+                        precision: 0,
+
+                        font: {
+                            size: 11
+                        }
+                    },
+
+                    grid: {
+                        color: "rgba(255,255,255,0.06)"
+                    },
+
+                    border: {
+                        display: false
+                    }
+                }
+
+            }
+
+        }
+
+    });
+
+
+    /* LOADING ANIMATION */
+
+    window.addEventListener("load", function() {
+
+        setTimeout(function() {
+
+            const loader = document.getElementById("gb-loading");
+
+            if (loader) {
+                loader.classList.add("hide");
+
+                setTimeout(function() {
+                    loader.remove();
+                }, 600);
+            }
+
+        }, 500);
+
+    });
+
+    /* FAILSAFE */
+
+    setTimeout(function() {
+
+        const loader = document.getElementById("gb-loading");
+
+        if (loader) {
+            loader.classList.add("hide");
+
+            setTimeout(function() {
+                loader.remove();
+            }, 600);
+        }
+
+    }, 10000);
+
+</script>
+
+{% endblock %}

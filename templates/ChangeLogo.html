@@ -1,0 +1,550 @@
+
+{% extends "base.html" %}
+
+{% block title %}Change Logo | Gbit{% endblock %}
+
+{% block content %}
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    /* LOADING SCREEN */
+
+    #gb-loading {
+        position: fixed;
+        inset: 0;
+        background: #111;
+        z-index: 999999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #gb-loading.hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .loading-logo {
+        font-size: 38px;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: 7px;
+        animation: logoPulse 1.2s ease-in-out infinite;
+    }
+
+    .loading-line {
+        width: 160px;
+        height: 3px;
+        background: #303030;
+        margin-top: 25px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .loading-progress {
+        width: 40%;
+        height: 100%;
+        background: #fff;
+        border-radius: 10px;
+        animation: loadingMove 1s ease-in-out infinite;
+    }
+
+    .loading-text {
+        margin-top: 17px;
+        color: #777;
+        font-size: 11px;
+        letter-spacing: 3px;
+    }
+
+    @keyframes logoPulse {
+        0%, 100% {
+            opacity: 0.5;
+            transform: scale(0.97);
+        }
+
+        50% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes loadingMove {
+        0% {
+            transform: translateX(-120%);
+        }
+
+        100% {
+            transform: translateX(350%);
+        }
+    }
+
+    /* PAGE */
+
+    .change-logo-container {
+        max-width: 1350px;
+        margin: 0 auto;
+        padding: 40px 25px;
+        color: #eee;
+        animation: pageEnter 0.7s ease both;
+    }
+
+    @keyframes pageEnter {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* HEADER */
+
+    .change-logo-header {
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 12px;
+        padding: 28px;
+        margin-bottom: 25px;
+    }
+
+    .change-logo-header h1 {
+        color: #fff !important;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        margin-bottom: 8px;
+    }
+
+    .change-logo-header p {
+        color: #999 !important;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* FORM CARD */
+
+    .change-logo-card {
+        max-width: 650px;
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 11px;
+        padding: 28px;
+    }
+
+    .card-title {
+        color: #eee;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .card-description {
+        color: #777;
+        font-size: 12px;
+        margin-bottom: 25px;
+    }
+
+    /* PREVIEW */
+
+    .logo-preview {
+        width: 100%;
+        min-height: 190px;
+        background: #202020;
+        border: 1px dashed #444;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        margin-bottom: 25px;
+        overflow: hidden;
+        transition: 0.2s;
+    }
+
+    .logo-preview:hover {
+        border-color: #777;
+    }
+
+    .logo-preview img {
+        max-width: 180px;
+        max-height: 150px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 7px;
+    }
+
+    .preview-placeholder {
+        color: #666;
+        text-align: center;
+        font-size: 12px;
+    }
+
+    .preview-placeholder span {
+        display: block;
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    /* INPUT */
+
+    .form-label {
+        display: block;
+        color: #ddd;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        margin-bottom: 25px;
+    }
+
+    .change-logo-card input[type="file"] {
+        width: 100%;
+        padding: 13px;
+        background: #222;
+        border: 1px solid #393939;
+        border-radius: 7px;
+        color: #aaa;
+        font-size: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .change-logo-card input[type="file"]:hover {
+        border-color: #666;
+        background: #252525;
+    }
+
+    .change-logo-card input[type="file"]::file-selector-button {
+        background: #353535;
+        border: 1px solid #505050;
+        color: #eee;
+        padding: 8px 13px;
+        border-radius: 5px;
+        margin-right: 12px;
+        cursor: pointer;
+    }
+
+    .change-logo-card input[type="file"]::file-selector-button:hover {
+        background: #484848;
+    }
+
+    .file-hint {
+        color: #666;
+        font-size: 11px;
+        margin-top: 9px;
+    }
+
+    /* BUTTONS */
+
+    .form-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-top: 20px;
+        border-top: 1px solid #303030;
+    }
+
+    .form-buttons button,
+    .form-buttons a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 19px;
+        border: 1px solid #444;
+        border-radius: 6px;
+        background: #292929;
+        color: #eee;
+        text-decoration: none;
+        font-size: 12px;
+        font-family: inherit;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .form-buttons button {
+        background: #eee;
+        color: #111;
+        border-color: #eee;
+        font-weight: 600;
+    }
+
+    .form-buttons button:hover {
+        background: #ccc;
+        border-color: #ccc;
+    }
+
+    .form-buttons a:hover {
+        background: #414141;
+        border-color: #666;
+        color: #fff;
+    }
+
+    /* ERROR */
+
+    .error-message {
+        padding: 14px 16px;
+        margin-bottom: 20px;
+        background: #302020;
+        border: 1px solid #593535;
+        color: #e98a8a;
+        border-radius: 7px;
+        font-size: 13px;
+    }
+
+    /* FOOTER */
+
+    .change-logo-footer {
+        max-width: 650px;
+        text-align: center;
+        color: #555;
+        padding: 22px 0;
+        font-size: 11px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 600px) {
+        .change-logo-container {
+            padding: 25px 15px;
+        }
+
+        .change-logo-header {
+            padding: 20px;
+        }
+
+        .change-logo-header h1 {
+            font-size: 25px;
+        }
+
+        .change-logo-card {
+            padding: 20px;
+        }
+
+        .form-buttons {
+            flex-direction: column;
+        }
+
+        .form-buttons button,
+        .form-buttons a {
+            width: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #gb-loading,
+        .loading-logo,
+        .loading-progress,
+        .change-logo-container {
+            animation: none;
+            transition: none;
+        }
+    }
+</style>
+
+
+<!-- LOADING -->
+
+<div id="gb-loading">
+
+    <div class="loading-logo">
+        GBIT
+    </div>
+
+    <div class="loading-line">
+        <div class="loading-progress"></div>
+    </div>
+
+    <div class="loading-text">
+        LOADING...
+    </div>
+
+</div>
+
+
+<div class="change-logo-container">
+
+    <!-- HEADER -->
+
+    <div class="change-logo-header">
+
+        <h1>Change Product Logo</h1>
+
+        <p>
+            Update the logo of {{ product.name }}.
+        </p>
+
+    </div>
+
+
+    <!-- FORM -->
+
+    <div class="change-logo-card">
+
+        <h2 class="card-title">
+            Product Logo
+        </h2>
+
+        <p class="card-description">
+            Upload a new image for your product.
+        </p>
+
+
+        {% if error %}
+
+        <div class="error-message">
+            {{ error }}
+        </div>
+
+        {% endif %}
+
+
+        <!-- PREVIEW -->
+
+        <div class="logo-preview" id="logoPreview">
+
+            <div class="preview-placeholder" id="previewPlaceholder">
+                <span>▧</span>
+                Select an image to preview
+            </div>
+
+        </div>
+
+
+        <!-- UPLOAD FORM -->
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label for="logo" class="form-label">
+                New Logo
+            </label>
+
+            <div class="file-input-wrapper">
+
+                <input
+                    type="file"
+                    id="logo"
+                    name="logo"
+                    accept=".png,.jpg,.jpeg,.webp"
+                    required
+                >
+
+                <div class="file-hint">
+                    Supported formats: PNG, JPG, JPEG, WEBP
+                </div>
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div class="form-buttons">
+
+                <button type="submit">
+                    Save Logo
+                </button>
+
+                <a href="{{ url_for('dashboard') }}">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <div class="change-logo-footer">
+        GBIT DASHBOARD
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+    /* IMAGE PREVIEW */
+
+    const logoInput = document.getElementById("logo");
+    const logoPreview = document.getElementById("logoPreview");
+
+    logoInput.addEventListener("change", function() {
+
+        const file = this.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select a valid image.");
+            this.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function(event) {
+
+            logoPreview.innerHTML = "";
+
+            const img = document.createElement("img");
+
+            img.src = event.target.result;
+            img.alt = "New product logo preview";
+
+            logoPreview.appendChild(img);
+
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+
+    /* LOADING ANIMATION */
+
+    function hideLoader() {
+
+        const loader = document.getElementById("gb-loading");
+
+        if (loader) {
+
+            loader.classList.add("hide");
+
+            setTimeout(function() {
+                loader.remove();
+            }, 600);
+
+        }
+
+    }
+
+    window.addEventListener("load", function() {
+
+        setTimeout(hideLoader, 500);
+
+    });
+
+    /* FAILSAFE */
+
+    setTimeout(hideLoader, 10000);
+
+</script>
+
+{% endblock %}

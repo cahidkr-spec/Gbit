@@ -1,4 +1,3 @@
-
 import os
 import uuid
 import zipfile
@@ -13,11 +12,13 @@ from flask import (
     jsonify,
     session,
     redirect,
-    url_for
+    url_for,
+    g,
+    abort
 )
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
-
+from datetime import datetime, timedelta, timezone
 
 load_dotenv()
 
@@ -120,12 +121,83 @@ def product_exists(product_id):
     return bool(result.data)
 
 
+def log_product_event(product_id, username, event_type):
+    try:
+        supabase.table("product_events").insert({
+            "product_id": product_id,
+            "username": username,
+            "event_type": event_type
+        }).execute()
+
+    except Exception as error:
+        print("Analytics event error:", repr(error))
+
+
 def login_required_json():
     if "username" not in session:
         return jsonify({
             "success": False,
             "message": "Please log in first."
         }), 401
+
+    return None
+
+
+# =====================================================
+# USER / BAN / ADMIN HELPERS
+# =====================================================
+
+def get_user_record(username):
+    result = supabase.table("users").select(
+        "username, is_admin, is_banned"
+    ).eq("username", username).limit(1).execute()
+
+    return result.data[0] if result.data else None
+
+
+@app.before_request
+def check_session_user():
+    """
+    Checks on every request that the logged-in user still exists
+    and is not banned. A banned user is logged out immediately.
+    is_admin always comes from the database, never from the session.
+    """
+    if request.endpoint == "static" or "username" not in session:
+        return None
+
+    try:
+        user = get_user_record(session["username"])
+    except Exception as error:
+        print("Session user check error:", repr(error))
+        return None
+
+    if not user or user.get("is_banned"):
+        banned = bool(user)
+        session.clear()
+
+        if request.path.startswith("/api/"):
+            return jsonify({
+                "success": False,
+                "message": (
+                    "Your account has been banned."
+                    if banned else "Please log in first."
+                )
+            }), 403
+
+        return redirect(url_for("login"))
+
+    g.user = user
+    return None
+
+
+def admin_required_json():
+    user = getattr(g, "user", None)
+
+    if not user or not user.get("is_admin"):
+        return jsonify({
+            "success": False,
+            "message": "Forbidden."
+        }), 403
 
     return None
 
@@ -142,6 +214,189 @@ def test_api():
     return jsonify({
         "message": "Python Flask is working!"
     })
+
+
+# DASHBOARD
+@app.route("/dashboard")
+def dashboard():
+    if "username" not in session:
+        return redirect(url_for("login"))
+
+    try:
+        username = session["username"]
+
+        products_result = supabase.table("products").select(
+            "*"
+        ).eq(
+            "uploaded_by", username
+        ).order(
+            "created_at", desc=True
+        ).execute()
+
+        products = products_result.data or []
+        product_ids = [product["id"] for product in products]
+
+        total_views = 0
+        total_downloads = 0
+        total_likes = 0
+        total_dislikes = 0
+        total_comments = 0
+
+        recent_comments = []
+
+        # Son 7 gun ucun statistika
+        today = datetime.now(timezone.utc).date()
+        analytics_days = []
+
+        for i in range(6, -1, -1):
+            day = today - timedelta(days=i)
+
+            analytics_days.append({
+                "date": day.isoformat(),
+                "label": day.strftime("%d.%m"),
+                "views": 0,
+                "downloads": 0
+            })
+
+        daily_stats = {
+            item["date"]: item
+            for item in analytics_days
+        }
+
+        if product_ids:
+            # EVENTS
+            events_result = supabase.table(
+                "product_events"
+            ).select(
+                "product_id, event_type, created_at"
+            ).in_(
+                "product_id", product_ids
+            ).execute()
+
+            events = events_result.data or []
+
+            # REACTIONS
+            reactions_result = supabase.table(
+                "product_reactions"
+            ).select(
+                "product_id, reaction"
+            ).in_(
+                "product_id", product_ids
+            ).execute()
+
+            reactions = reactions_result.data or []
+
+            # COMMENTS
+            comments_result = supabase.table(
+                "product_comments"
+            ).select(
+                "id, product_id, username, comment, created_at"
+            ).in_(
+                "product_id", product_ids
+            ).order(
+                "created_at", desc=True
+            ).execute()
+
+            comments = comments_result.data or []
+
+            product_names = {
+                product["id"]: product["name"]
+                for product in products
+            }
+
+            # Event statistikalari
+            for event in events:
+                event_type = event["event_type"]
+                product_id = event["product_id"]
+
+                product = next(
+                    item for item in products
+                    if item["id"] == product_id
+                )
+
+                if event_type == "view":
+                    total_views += 1
+                    product["views"] = product.get("views", 0) + 1
+
+                elif event_type == "download":
+                    total_downloads += 1
+                    product["downloads"] = product.get("downloads", 0) + 1
+
+                # Son 7 gunun statistikasi
+                created_at = event.get("created_at")
+
+                if created_at and event_type in ("view", "download"):
+                    event_date = datetime.fromisoformat(
+                        created_at.replace("Z", "+00:00")
+                    ).date().isoformat()
+
+                    if event_date in daily_stats:
+                        if event_type == "view":
+                            daily_stats[event_date]["views"] += 1
+                        else:
+                            daily_stats[event_date]["downloads"] += 1
+
+            # Reaction ve comment saylari
+            for product in products:
+                product["views"] = product.get("views", 0)
+                product["downloads"] = product.get("downloads", 0)
+
+                product_reactions = [
+                    item for item in reactions
+                    if item["product_id"] == product["id"]
+                ]
+
+                product_comments = [
+                    item for item in comments
+                    if item["product_id"] == product["id"]
+                ]
+
+                product["likes"] = sum(
+                    1 for item in product_reactions
+                    if item["reaction"] == "like"
+                )
+
+                product["dislikes"] = sum(
+                    1 for item in product_reactions
+                    if item["reaction"] == "dislike"
+                )
+
+                product["comments"] = len(product_comments)
+
+                total_likes += product["likes"]
+                total_dislikes += product["dislikes"]
+
+            total_comments = len(comments)
+
+            # Son 10 comment
+            for comment in comments[:10]:
+                recent_comments.append({
+                    "id": comment["id"],
+                    "username": comment["username"],
+                    "product_id": comment["product_id"],
+                    "product_name": product_names.get(
+                        comment["product_id"], "Unknown"
+                    ),
+                    "content": comment["comment"],
+                    "created_at": comment["created_at"]
+                })
+
+        return render_template(
+            "dashboard.html",
+            products=products,
+            total_products=len(products),
+            total_views=total_views,
+            total_downloads=total_downloads,
+            total_likes=total_likes,
+            total_dislikes=total_dislikes,
+            total_comments=total_comments,
+            recent_comments=recent_comments,
+            analytics_days=analytics_days
+        )
+
+    except Exception as error:
+        print("Dashboard error:", repr(error))
+        return "Could not load dashboard.", 500
 
 
 # DOWNLOADS
@@ -188,6 +443,12 @@ def product_details(product_id):
 
         product = result.data[0]
 
+        log_product_event(
+            product_id,
+            session["username"],
+            "view"
+        )
+
         product["logo_url"] = get_public_image_url(
             product["logo_path"]
         )
@@ -210,6 +471,397 @@ def product_details(product_id):
     except Exception as error:
         print("Product page error:", repr(error))
         return "Could not load product. Check the server terminal.", 500
+
+
+# EDIT PRODUCT
+@app.route("/product/<int:product_id>/edit", methods=["GET", "POST"])
+def edit_product(product_id):
+    if "username" not in session:
+        return redirect(url_for("login"))
+
+    try:
+        result = supabase.table("products").select(
+            "*"
+        ).eq(
+            "id", product_id
+        ).limit(1).execute()
+
+        if not result.data:
+            return "Product not found.", 404
+
+        product = result.data[0]
+
+        if product["uploaded_by"] != session["username"]:
+            return "You are not allowed to edit this product.", 403
+
+        if request.method == "POST":
+            name = request.form.get("name", "").strip()
+            description = request.form.get("description", "").strip()
+            category = request.form.get("category", "").strip()
+
+            if not name or not description or not category:
+                return render_template(
+                    "EditProduct.html",
+                    product=product,
+                    error="Please fill in all fields."
+                )
+
+            if len(name) > 100:
+                return render_template(
+                    "EditProduct.html",
+                    product=product,
+                    error="Product name cannot exceed 100 characters."
+                )
+
+            if len(description) > 5000:
+                return render_template(
+                    "EditProduct.html",
+                    product=product,
+                    error="Description cannot exceed 5000 characters."
+                )
+
+            if category not in ALLOWED_CATEGORIES:
+                return render_template(
+                    "EditProduct.html",
+                    product=product,
+                    error="Invalid category."
+                )
+
+            supabase.table("products").update({
+                "name": name,
+                "description": description,
+                "category": category
+            }).eq(
+                "id", product_id
+            ).eq(
+                "uploaded_by", session["username"]
+            ).execute()
+
+            return redirect(url_for("dashboard"))
+
+        return render_template(
+            "EditProduct.html",
+            product=product
+        )
+
+    except Exception as error:
+        print("Edit product error:", repr(error))
+        return "Could not edit product.", 500
+
+
+# CHANGE PRODUCT LOGO
+@app.route("/product/<int:product_id>/change-logo", methods=["GET", "POST"])
+def change_product_logo(product_id):
+    if "username" not in session:
+        return redirect(url_for("login"))
+
+    try:
+        result = supabase.table("products").select(
+            "*"
+        ).eq(
+            "id", product_id
+        ).limit(1).execute()
+
+        if not result.data:
+            return "Product not found.", 404
+
+        product = result.data[0]
+
+        if product["uploaded_by"] != session["username"]:
+            return "You are not allowed to change this logo.", 403
+
+        if request.method == "POST":
+            logo_file = request.files.get("logo")
+
+            logo_info, logo_error = validate_image(logo_file)
+
+            if logo_error:
+                return render_template(
+                    "ChangeLogo.html",
+                    product=product,
+                    error=logo_error
+                )
+
+            new_logo_path = (
+                f"{uuid.uuid4().hex}{logo_info['extension']}"
+            )
+
+            try:
+                # Upload new logo
+                supabase.storage.from_(LOGO_BUCKET).upload(
+                    path=new_logo_path,
+                    file=logo_file.stream.read(),
+                    file_options={
+                        "content-type": logo_info["content_type"],
+                        "upsert": "false"
+                    }
+                )
+
+                old_logo_path = product.get("logo_path")
+
+                # Update database
+                supabase.table("products").update({
+                    "logo_path": new_logo_path
+                }).eq(
+                    "id", product_id
+                ).eq(
+                    "uploaded_by", session["username"]
+                ).execute()
+
+                # Remove old logo
+                if old_logo_path:
+                    try:
+                        supabase.storage.from_(LOGO_BUCKET).remove(
+                            [old_logo_path]
+                        )
+                    except Exception as cleanup_error:
+                        print(
+                            "Old logo cleanup error:",
+                            repr(cleanup_error)
+                        )
+
+                return redirect(url_for("dashboard"))
+
+            except Exception:
+                # Remove new logo if update fails
+                try:
+                    supabase.storage.from_(LOGO_BUCKET).remove(
+                        [new_logo_path]
+                    )
+                except Exception as cleanup_error:
+                    print(
+                        "New logo cleanup error:",
+                        repr(cleanup_error)
+                    )
+
+                raise
+
+        return render_template(
+            "ChangeLogo.html",
+            product=product
+        )
+
+    except Exception as error:
+        print("Change logo error:", repr(error))
+        return "Could not change product logo.", 500
+
+
+# CHANGE PRODUCT ZIP
+@app.route("/product/<int:product_id>/change-zip", methods=["GET", "POST"])
+def change_product_zip(product_id):
+    if "username" not in session:
+        return redirect(url_for("login"))
+
+    try:
+        result = supabase.table("products").select(
+            "*"
+        ).eq(
+            "id", product_id
+        ).limit(1).execute()
+
+        if not result.data:
+            return "Product not found.", 404
+
+        product = result.data[0]
+
+        if product["uploaded_by"] != session["username"]:
+            return "You are not allowed to change this ZIP file.", 403
+
+        if request.method == "POST":
+            zip_file = request.files.get("product_file")
+
+            if not zip_file or not zip_file.filename:
+                return render_template(
+                    "ChangeZip.html",
+                    product=product,
+                    error="Please select a ZIP file."
+                )
+
+            safe_zip_name = secure_filename(zip_file.filename)
+
+            if not safe_zip_name.lower().endswith(".zip"):
+                return render_template(
+                    "ChangeZip.html",
+                    product=product,
+                    error="Only ZIP files are allowed."
+                )
+
+            zip_file.stream.seek(0, 2)
+            zip_size = zip_file.stream.tell()
+            zip_file.stream.seek(0)
+
+            if zip_size == 0:
+                return render_template(
+                    "ChangeZip.html",
+                    product=product,
+                    error="The ZIP file is empty."
+                )
+
+            if zip_size > MAX_ZIP_SIZE:
+                return render_template(
+                    "ChangeZip.html",
+                    product=product,
+                    error="The ZIP file cannot exceed 50 MB."
+                )
+
+            try:
+                if not zipfile.is_zipfile(zip_file.stream):
+                    return render_template(
+                        "ChangeZip.html",
+                        product=product,
+                        error="The selected file is not a valid ZIP archive."
+                    )
+            except Exception:
+                return render_template(
+                    "ChangeZip.html",
+                    product=product,
+                    error="Could not read the ZIP file."
+                )
+
+            zip_file.stream.seek(0)
+
+            new_zip_path = f"{uuid.uuid4().hex}.zip"
+            old_zip_path = product.get("file_path")
+
+            try:
+                # Upload new ZIP
+                supabase.storage.from_(PRODUCT_BUCKET).upload(
+                    path=new_zip_path,
+                    file=zip_file.stream.read(),
+                    file_options={
+                        "content-type": "application/zip",
+                        "upsert": "false"
+                    }
+                )
+
+                # Update database
+                supabase.table("products").update({
+                    "file_path": new_zip_path,
+                    "file_size": zip_size
+                }).eq(
+                    "id", product_id
+                ).eq(
+                    "uploaded_by", session["username"]
+                ).execute()
+
+                # Remove old ZIP after successful update
+                if old_zip_path:
+                    try:
+                        supabase.storage.from_(PRODUCT_BUCKET).remove(
+                            [old_zip_path]
+                        )
+                    except Exception as cleanup_error:
+                        print(
+                            "Old ZIP cleanup error:",
+                            repr(cleanup_error)
+                        )
+
+                return redirect(url_for("dashboard"))
+
+            except Exception:
+                # Remove new ZIP if database update fails
+                try:
+                    supabase.storage.from_(PRODUCT_BUCKET).remove(
+                        [new_zip_path]
+                    )
+                except Exception as cleanup_error:
+                    print(
+                        "New ZIP cleanup error:",
+                        repr(cleanup_error)
+                    )
+
+                raise
+
+        return render_template(
+            "ChangeZip.html",
+            product=product
+        )
+
+    except Exception as error:
+        print("Change ZIP error:", repr(error))
+        return "Could not change product ZIP file.", 500
+
+
+# DELETE PRODUCT
+@app.route("/product/<int:product_id>/delete", methods=["POST"])
+def delete_product(product_id):
+    if "username" not in session:
+        return redirect(url_for("login"))
+
+    try:
+        result = supabase.table("products").select(
+            "*"
+        ).eq(
+            "id", product_id
+        ).limit(1).execute()
+
+        if not result.data:
+            return "Product not found.", 404
+
+        product = result.data[0]
+
+        if product["uploaded_by"] != session["username"]:
+            return "You are not allowed to delete this product.", 403
+
+        # Delete related database records first
+        supabase.table("product_comments").delete().eq(
+            "product_id", product_id
+        ).execute()
+
+        supabase.table("product_reactions").delete().eq(
+            "product_id", product_id
+        ).execute()
+
+        supabase.table("product_events").delete().eq(
+            "product_id", product_id
+        ).execute()
+
+        # Delete product from database
+        delete_result = supabase.table("products").delete().eq(
+            "id", product_id
+        ).eq(
+            "uploaded_by", session["username"]
+        ).execute()
+
+        if not delete_result.data:
+            return "Could not delete product from database.", 500
+
+        # Remove ZIP file
+        zip_path = product.get("file_path")
+
+        if zip_path:
+            try:
+                supabase.storage.from_(PRODUCT_BUCKET).remove(
+                    [zip_path]
+                )
+            except Exception as cleanup_error:
+                print("ZIP cleanup error:", repr(cleanup_error))
+
+        # Remove logo and screenshots
+        image_paths = []
+
+        logo_path = product.get("logo_path")
+
+        if logo_path:
+            image_paths.append(logo_path)
+
+        image_paths.extend(product.get("screenshots") or [])
+
+        image_paths = list(dict.fromkeys(image_paths))
+
+        if image_paths:
+            try:
+                supabase.storage.from_(LOGO_BUCKET).remove(
+                    image_paths
+                )
+            except Exception as cleanup_error:
+                print("Image cleanup error:", repr(cleanup_error))
+
+        return redirect(url_for("dashboard"))
+
+    except Exception as error:
+        print("Delete product error:", repr(error))
+        return "Could not delete product.", 500
 
 
 # LOGIN PAGE
@@ -445,6 +1097,12 @@ def download_product(product_id):
             print("Signed URL response:", repr(signed_result))
             return "Could not create download link.", 500
 
+        log_product_event(
+            product_id,
+            session["username"],
+            "download"
+        )
+
         return redirect(signed_url)
 
     except Exception as error:
@@ -530,12 +1188,6 @@ def get_product_interactions(product_id):
     "/api/products/<int:product_id>/reaction",
     methods=["POST"]
 )
-
-# ADD, CHANGE OR REMOVE A REACTION
-@app.route(
-    "/api/products/<int:product_id>/reaction",
-    methods=["POST"]
-)
 def react_to_product(product_id):
     auth_error = login_required_json()
 
@@ -570,6 +1222,7 @@ def react_to_product(product_id):
         ).limit(1).execute()
 
         existing = existing_result.data or []
+        event_to_log = None
 
         if existing:
             current = existing[0]
@@ -580,6 +1233,7 @@ def react_to_product(product_id):
                 ).execute()
 
                 new_reaction = None
+                event_to_log = "remove_reaction"
 
             else:
                 supabase.table("product_reactions").update({
@@ -589,6 +1243,7 @@ def react_to_product(product_id):
                 ).execute()
 
                 new_reaction = reaction
+                event_to_log = reaction
 
         else:
             supabase.table("product_reactions").insert({
@@ -598,8 +1253,9 @@ def react_to_product(product_id):
             }).execute()
 
             new_reaction = reaction
+            event_to_log = reaction
 
-        # Yenilənmiş Like və Dislike saylarını hesabla
+        # Yenilenmis Like ve Dislike saylarini hesabla
         result = supabase.table(
             "product_reactions"
         ).select(
@@ -620,6 +1276,13 @@ def react_to_product(product_id):
             if item["reaction"] == "dislike"
         )
 
+        if event_to_log:
+            log_product_event(
+                product_id,
+                username,
+                event_to_log
+            )
+
         return jsonify({
             "success": True,
             "likes": likes,
@@ -634,7 +1297,6 @@ def react_to_product(product_id):
             "success": False,
             "message": "Could not save your reaction."
         }), 500
-
 
 
 # ADD COMMENT
@@ -696,6 +1358,170 @@ def add_product_comment(product_id):
         return jsonify({
             "success": False,
             "message": "Could not save your comment."
+        }), 500
+
+
+# =====================================================
+# ADMIN
+# =====================================================
+
+# ADMIN PAGE
+@app.route("/admin")
+def admin_page():
+    user = getattr(g, "user", None)
+
+    # If not an admin, do not even reveal that the page exists
+    if not user or not user.get("is_admin"):
+        abort(404)
+
+    return render_template("Admin.html")
+
+
+# ADMIN: LIST COMMENTS
+@app.route("/api/admin/comments", methods=["GET"])
+def admin_list_comments():
+    admin_error = admin_required_json()
+
+    if admin_error:
+        return admin_error
+
+    try:
+        comments_result = supabase.table(
+            "product_comments"
+        ).select(
+            "id, product_id, username, comment, created_at"
+        ).order(
+            "created_at", desc=True
+        ).limit(200).execute()
+
+        comments = comments_result.data or []
+
+        product_ids = list({item["product_id"] for item in comments})
+        product_names = {}
+
+        if product_ids:
+            products_result = supabase.table("products").select(
+                "id, name"
+            ).in_("id", product_ids).execute()
+
+            product_names = {
+                item["id"]: item["name"]
+                for item in (products_result.data or [])
+            }
+
+        banned_result = supabase.table("users").select(
+            "username"
+        ).eq("is_banned", True).execute()
+
+        banned_users = [
+            item["username"] for item in (banned_result.data or [])
+        ]
+
+        for item in comments:
+            item["product_name"] = product_names.get(
+                item["product_id"], "Unknown"
+            )
+            item["user_banned"] = item["username"] in banned_users
+
+        return jsonify({
+            "success": True,
+            "comments": comments,
+            "banned_users": banned_users
+        })
+
+    except Exception as error:
+        print("Admin list comments error:", repr(error))
+        return jsonify({
+            "success": False,
+            "message": "Could not load comments."
+        }), 500
+
+
+# ADMIN: DELETE COMMENT
+@app.route("/api/admin/comments/<int:comment_id>", methods=["DELETE"])
+def admin_delete_comment(comment_id):
+    admin_error = admin_required_json()
+
+    if admin_error:
+        return admin_error
+
+    try:
+        supabase.table("product_comments").delete().eq(
+            "id", comment_id
+        ).execute()
+
+        return jsonify({"success": True})
+
+    except Exception as error:
+        print("Admin delete comment error:", repr(error))
+        return jsonify({
+            "success": False,
+            "message": "Could not delete comment."
+        }), 500
+
+
+# ADMIN: BAN / UNBAN USER
+@app.route("/api/admin/ban", methods=["POST"])
+def admin_ban_user():
+    admin_error = admin_required_json()
+
+    if admin_error:
+        return admin_error
+
+    data = request.get_json(silent=True) or {}
+    username = data.get("username", "")
+    banned = data.get("banned")
+
+    if not isinstance(username, str) or not username.strip():
+        return jsonify({
+            "success": False,
+            "message": "Username is required."
+        }), 400
+
+    if not isinstance(banned, bool):
+        return jsonify({
+            "success": False,
+            "message": "Invalid request."
+        }), 400
+
+    username = username.strip()
+
+    if username == g.user["username"]:
+        return jsonify({
+            "success": False,
+            "message": "You cannot ban yourself."
+        }), 400
+
+    try:
+        target = get_user_record(username)
+
+        if not target:
+            return jsonify({
+                "success": False,
+                "message": "User not found."
+            }), 404
+
+        if target.get("is_admin"):
+            return jsonify({
+                "success": False,
+                "message": "You cannot ban another admin."
+            }), 400
+
+        supabase.table("users").update({
+            "is_banned": banned
+        }).eq("username", target["username"]).execute()
+
+        return jsonify({
+            "success": True,
+            "username": target["username"],
+            "banned": banned
+        })
+
+    except Exception as error:
+        print("Admin ban error:", repr(error))
+        return jsonify({
+            "success": False,
+            "message": "Could not update the user."
         }), 500
 
 
@@ -778,7 +1604,7 @@ def api_login():
 
     try:
         result = supabase.table("users").select(
-            "username, password_hash"
+            "username, password_hash, is_banned"
         ).ilike("username", username).limit(1).execute()
 
         if not result.data:
@@ -796,6 +1622,13 @@ def api_login():
                 "success": False,
                 "message": "Wrong username or password!"
             }), 401
+
+        # Checked after the password so ban status is not leaked
+        if user.get("is_banned"):
+            return jsonify({
+                "success": False,
+                "message": "Your account has been banned."
+            }), 403
 
         session.clear()
         session["username"] = user["username"]
@@ -817,16 +1650,17 @@ def api_login():
 # CHECK LOGIN STATUS
 @app.route("/api/me", methods=["GET"])
 def current_user():
-    username = session.get("username")
+    user = getattr(g, "user", None)
 
-    if not username:
+    if not user:
         return jsonify({
             "logged_in": False
         }), 401
 
     return jsonify({
         "logged_in": True,
-        "username": username
+        "username": user["username"],
+        "is_admin": bool(user.get("is_admin"))
     }), 200
 
 

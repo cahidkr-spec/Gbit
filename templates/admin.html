@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Admin | Gbit{% endblock %}
+
+{% block head %}
+<style>
+    * { box-sizing: border-box; }
+
+    body { background: #111; color: #eee; }
+
+    .admin-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 25px;
+    }
+
+    .admin-header {
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 12px;
+        padding: 28px;
+        margin-bottom: 25px;
+    }
+
+    .admin-header h1 {
+        color: #fff;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        margin: 0 0 8px;
+    }
+
+    .admin-header p { color: #999; font-size: 14px; margin: 0; }
+
+    .comment-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .comment-card {
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 11px;
+        padding: 20px 22px;
+    }
+
+    .comment-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+
+    .comment-user { color: #fff; font-weight: 600; font-size: 14px; }
+
+    .badge {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 2px 8px;
+        background: #3a1f1f;
+        border: 1px solid #6b3030;
+        color: #e08a8a;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .comment-meta { color: #777; font-size: 12px; }
+
+    .comment-text {
+        color: #ccc;
+        font-size: 13px;
+        line-height: 1.7;
+        margin: 0 0 16px;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .actions button {
+        padding: 10px 16px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: 0.2s;
+        border: 1px solid #404040;
+        background: #292929;
+        color: #eee;
+    }
+
+    .actions button:hover { background: #353535; border-color: #666; }
+
+    .actions .danger { background: #3a1f1f; border-color: #6b3030; color: #f0a0a0; }
+    .actions .danger:hover { background: #4a2626; border-color: #8a4040; }
+
+    .empty { color: #777; font-size: 13px; padding: 30px; text-align: center; }
+
+    #adminMessage { color: #e08a8a; font-size: 13px; margin-bottom: 15px; }
+
+    @media (max-width: 768px) {
+        .admin-container { padding: 25px 15px; }
+        .actions button { flex: 1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+
+    <div class="admin-header">
+        <h1>Admin panel</h1>
+        <p>Review comments, delete them, or ban users.</p>
+    </div>
+
+    <div id="adminMessage"></div>
+    <div class="comment-list" id="commentList"></div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const list = document.getElementById("commentList");
+    const messageBox = document.getElementById("adminMessage");
+
+    function showMessage(text) {
+        messageBox.textContent = text || "";
+    }
+
+    async function api(url, options) {
+        const response = await fetch(url, options);
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Request failed.");
+        }
+
+        return data;
+    }
+
+    function formatDate(value) {
+        const date = new Date(value);
+        return isNaN(date) ? "" : date.toLocaleString();
+    }
+
+    function makeButton(label, className, onClick) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        if (className) button.className = className;
+        button.addEventListener("click", onClick);
+        return button;
+    }
+
+    function renderComment(item) {
+        const card = document.createElement("div");
+        card.className = "comment-card";
+
+        const top = document.createElement("div");
+        top.className = "comment-top";
+
+        const user = document.createElement("div");
+        user.className = "comment-user";
+        user.textContent = item.username;
+
+        if (item.user_banned) {
+            const badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent = "Banned";
+            user.appendChild(badge);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "comment-meta";
+        meta.textContent = item.product_name + " · " + formatDate(item.created_at);
+
+        top.appendChild(user);
+        top.appendChild(meta);
+
+        const text = document.createElement("p");
+        text.className = "comment-text";
+        text.textContent = item.comment;
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        actions.appendChild(makeButton("Delete comment", "", async function () {
+            if (!confirm("Delete this comment?")) return;
+            try {
+                showMessage("");
+                await api("/api/admin/comments/" + item.id, { method: "DELETE" });
+                card.remove();
+            } catch (error) {
+                showMessage(error.message);
+            }
+        }));
+
+        const banLabel = item.user_banned ? "Unban " + item.username : "Ban " + item.username;
+        actions.appendChild(makeButton(banLabel, item.user_banned ? "" : "danger", async function () {
+            const ban = !item.user_banned;
+            if (!confirm((ban ? "Ban " : "Unban ") + item.username + "?")) return;
+            try {
+                showMessage("");
+                await api("/api/admin/ban", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username: item.username, banned: ban })
+                });
+                loadComments();
+            } catch (error) {
+                showMessage(error.message);
+            }
+        }));
+
+        card.appendChild(top);
+        card.appendChild(text);
+        card.appendChild(actions);
+        return card;
+    }
+
+    async function loadComments() {
+        try {
+            const data = await api("/api/admin/comments");
+            list.innerHTML = "";
+
+            if (!data.comments.length) {
+                const empty = document.createElement("div");
+                empty.className = "empty";
+                empty.textContent = "No comments yet.";
+                list.appendChild(empty);
+                return;
+            }
+
+            data.comments.forEach(function (item) {
+                list.appendChild(renderComment(item));
+            });
+        } catch (error) {
+            showMessage(error.message);
+        }
+    }
+
+    loadComments();
+</script>
+{% endblock %}

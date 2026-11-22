@@ -1,0 +1,637 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Product | Gbit{% endblock %}
+
+{% block content %}
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    /* LOADING SCREEN */
+
+    #gb-loading {
+        position: fixed;
+        inset: 0;
+        background: #111;
+        z-index: 999999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #gb-loading.hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .loading-logo {
+        font-size: 38px;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: 7px;
+        animation: logoPulse 1.2s ease-in-out infinite;
+    }
+
+    .loading-line {
+        width: 160px;
+        height: 3px;
+        background: #303030;
+        margin-top: 25px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .loading-progress {
+        width: 40%;
+        height: 100%;
+        background: #fff;
+        border-radius: 10px;
+        animation: loadingMove 1s ease-in-out infinite;
+    }
+
+    .loading-text {
+        margin-top: 17px;
+        color: #777;
+        font-size: 11px;
+        letter-spacing: 3px;
+    }
+
+    @keyframes logoPulse {
+        0%, 100% {
+            opacity: 0.5;
+            transform: scale(0.97);
+        }
+
+        50% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes loadingMove {
+        0% {
+            transform: translateX(-120%);
+        }
+
+        100% {
+            transform: translateX(350%);
+        }
+    }
+
+    /* PAGE */
+
+    .edit-product-container {
+        max-width: 1350px;
+        margin: 0 auto;
+        padding: 40px 25px;
+        color: #eee;
+        animation: pageEnter 0.7s ease both;
+    }
+
+    @keyframes pageEnter {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* HEADER */
+
+    .edit-product-header {
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 12px;
+        padding: 28px;
+        margin-bottom: 25px;
+    }
+
+    .edit-product-header h1 {
+        color: #fff !important;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        margin: 0 0 8px;
+    }
+
+    .edit-product-header p {
+        color: #999 !important;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* FORM CARD */
+
+    .edit-product-card {
+        max-width: 650px;
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 11px;
+        padding: 28px;
+    }
+
+    .card-title {
+        color: #eee;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 7px;
+    }
+
+    .card-description {
+        color: #777;
+        font-size: 12px;
+        margin-bottom: 20px;
+    }
+
+    /* PRODUCT NAME */
+
+    .product-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #222;
+        border: 1px solid #353535;
+        border-radius: 7px;
+        padding: 14px;
+        margin-bottom: 25px;
+        color: #eee;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .product-name-label {
+        color: #888;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        flex-shrink: 0;
+    }
+
+    /* ERROR */
+
+    .error {
+        background: #302020;
+        border: 1px solid #593535;
+        color: #e98a8a;
+        padding: 14px 16px;
+        border-radius: 7px;
+        margin-bottom: 20px;
+        font-size: 13px;
+    }
+
+    /* FORM INPUTS */
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        color: #ddd;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .form-input,
+    .form-textarea,
+    .form-select {
+        width: 100%;
+        padding: 13px;
+        background: #222;
+        border: 1px solid #393939;
+        border-radius: 7px;
+        color: #eee;
+        font-size: 13px;
+        font-family: inherit;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    .form-input:hover,
+    .form-textarea:hover,
+    .form-select:hover {
+        border-color: #666;
+        background: #252525;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus,
+    .form-select:focus {
+        border-color: #888;
+        background: #252525;
+    }
+
+    .form-textarea {
+        min-height: 160px;
+        resize: vertical;
+        line-height: 1.7;
+    }
+
+    .form-select {
+        cursor: pointer;
+    }
+
+    .form-select option {
+        background: #222;
+        color: #eee;
+    }
+
+    .form-hint {
+        display: block;
+        color: #777;
+        font-size: 11px;
+        margin-top: 8px;
+    }
+
+    /* INFORMATION */
+
+    .info {
+        background: #202020;
+        border: 1px solid #353535;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 25px;
+    }
+
+    .info-title {
+        color: #ddd;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .info-text {
+        color: #888;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    /* BUTTONS */
+
+    .form-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-top: 20px;
+        border-top: 1px solid #303030;
+    }
+
+    .form-buttons button,
+    .form-buttons a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 19px;
+        border: 1px solid #444;
+        border-radius: 6px;
+        background: #292929;
+        color: #eee;
+        text-decoration: none;
+        font-size: 12px;
+        font-family: inherit;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .form-buttons button {
+        background: #eee;
+        color: #111;
+        border-color: #eee;
+        font-weight: 600;
+        flex: 1;
+    }
+
+    .form-buttons button:hover {
+        background: #ccc;
+        border-color: #ccc;
+    }
+
+    .form-buttons a:hover {
+        background: #414141;
+        border-color: #666;
+        color: #fff;
+    }
+
+    /* FOOTER */
+
+    .edit-product-footer {
+        max-width: 650px;
+        text-align: center;
+        color: #555;
+        padding: 22px 0;
+        font-size: 11px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 600px) {
+        .edit-product-container {
+            padding: 25px 15px;
+        }
+
+        .edit-product-header {
+            padding: 20px;
+        }
+
+        .edit-product-header h1 {
+            font-size: 25px;
+        }
+
+        .edit-product-card {
+            padding: 20px;
+        }
+
+        .form-buttons {
+            flex-direction: column;
+        }
+
+        .form-buttons button,
+        .form-buttons a {
+            width: 100%;
+        }
+
+        .product-name {
+            flex-wrap: wrap;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #gb-loading,
+        .loading-logo,
+        .loading-progress,
+        .edit-product-container {
+            animation: none;
+            transition: none;
+        }
+    }
+</style>
+
+
+<!-- LOADING -->
+
+<div id="gb-loading">
+
+    <div class="loading-logo">
+        GBIT
+    </div>
+
+    <div class="loading-line">
+        <div class="loading-progress"></div>
+    </div>
+
+    <div class="loading-text">
+        LOADING...
+    </div>
+
+</div>
+
+
+<div class="edit-product-container">
+
+    <!-- HEADER -->
+
+    <div class="edit-product-header">
+
+        <h1>Edit Product</h1>
+
+        <p>
+            Update your product information.
+        </p>
+
+    </div>
+
+
+    <!-- FORM CARD -->
+
+    <div class="edit-product-card">
+
+        <h2 class="card-title">
+            Product Information
+        </h2>
+
+        <p class="card-description">
+            Change your product details and settings.
+        </p>
+
+
+        <!-- PRODUCT NAME -->
+
+        <div class="product-name">
+
+            <span class="product-name-label">
+                Editing:
+            </span>
+
+            <strong>{{ product.name }}</strong>
+
+        </div>
+
+
+        <!-- ERROR -->
+
+        {% if error %}
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+        {% endif %}
+
+
+        <!-- EDIT FORM -->
+
+        <form method="POST" id="editForm">
+
+            <!-- NAME -->
+
+            <div class="form-group">
+
+                <label for="name" class="form-label">
+                    Product Name
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    class="form-input"
+                    value="{{ product.name }}"
+                    maxlength="100"
+                    placeholder="Enter product name"
+                    required
+                >
+
+                <span class="form-hint">
+                    Maximum 100 characters.
+                </span>
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+
+            <div class="form-group">
+
+                <label for="description" class="form-label">
+                    Description
+                </label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    class="form-textarea"
+                    maxlength="5000"
+                    placeholder="Enter product description..."
+                    required
+                >{{ product.description }}</textarea>
+
+                <span class="form-hint">
+                    Maximum 5000 characters.
+                </span>
+
+            </div>
+
+
+            <!-- CATEGORY -->
+
+            <div class="form-group">
+
+                <label for="category" class="form-label">
+                    Category
+                </label>
+
+                <select
+                    id="category"
+                    name="category"
+                    class="form-select"
+                    required
+                >
+
+                    {% for category in [
+                        "Software",
+                        "Games",
+                        "Utilities",
+                        "Education",
+                        "Multimedia",
+                        "Security",
+                        "Other"
+                    ] %}
+
+                    <option
+                        value="{{ category }}"
+                        {% if product.category == category %}selected{% endif %}
+                    >
+                        {{ category }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- INFORMATION -->
+
+            <div class="info">
+
+                <div class="info-title">
+                    Editing Information
+                </div>
+
+                <div class="info-text">
+                    Update the information carefully.<br>
+                    Your product name, description and category will be changed after saving.
+                </div>
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div class="form-buttons">
+
+                <button type="submit">
+                    Save Changes
+                </button>
+
+                <a href="{{ url_for('dashboard') }}">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="edit-product-footer">
+        GBIT DASHBOARD
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+    /* LOADING ANIMATION */
+
+    function hideLoader() {
+
+        const loader = document.getElementById("gb-loading");
+
+        if (loader) {
+
+            loader.classList.add("hide");
+
+            setTimeout(function() {
+                loader.remove();
+            }, 600);
+
+        }
+
+    }
+
+    window.addEventListener("load", function() {
+
+        setTimeout(hideLoader, 500);
+
+    });
+
+
+    /* FAILSAFE */
+
+    setTimeout(hideLoader, 10000);
+
+
+    /* FORM SUBMIT */
+
+    document.getElementById("editForm").addEventListener("submit", function() {
+
+        const loader = document.getElementById("gb-loading");
+
+        if (loader) {
+            loader.classList.remove("hide");
+        }
+
+    });
+
+</script>
+
+{% endblock %}

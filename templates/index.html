@@ -1,221 +1,639 @@
-
 {% extends "base.html" %}
 
 {% block title %}Gbit - Free Software Downloads{% endblock %}
 
 {% block head %}
 <style>
-    body {
-        overflow-x: hidden;
+* {
+    box-sizing: border-box;
+}
+
+body {
+    overflow-x: hidden;
+    background: #111;
+    color: #eee;
+}
+
+/* LOADING SCREEN */
+
+#gb-loading {
+    position: fixed;
+    inset: 0;
+    background: #111;
+    z-index: 999999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+#gb-loading.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loading-logo {
+    font-size: 38px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 7px;
+    animation: logoPulse 1.2s ease-in-out infinite;
+}
+
+.loading-line {
+    width: 160px;
+    height: 3px;
+    background: #303030;
+    margin-top: 25px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.loading-progress {
+    width: 40%;
+    height: 100%;
+    background: #fff;
+    border-radius: 10px;
+    animation: loadingMove 1s ease-in-out infinite;
+}
+
+.loading-text {
+    margin-top: 17px;
+    color: #777;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+@keyframes logoPulse {
+    0%, 100% {
+        opacity: 0.5;
+        transform: scale(0.97);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes loadingMove {
+    0% {
+        transform: translateX(-120%);
+    }
+    100% {
+        transform: translateX(350%);
+    }
+}
+
+/* PAGE */
+
+.home-container {
+    max-width: 1350px;
+    margin: 0 auto;
+    padding: 40px 25px;
+    color: #eee;
+    animation: pageEnter 0.7s ease both;
+}
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* HERO */
+
+.hero {
+    background: #1b1b1b;
+    border: 1px solid #303030;
+    border-radius: 12px;
+    padding: 45px 28px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.hero h1 {
+    color: #fff !important;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin: 0 0 8px;
+}
+
+.hero p {
+    color: #999 !important;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.hero-line {
+    width: 45px;
+    height: 3px;
+    background: #eee;
+    border-radius: 5px;
+    margin: 22px auto 0;
+}
+
+/* SECTION HEADING */
+
+.section-heading {
+    margin: 35px 0 20px;
+}
+
+.section-heading h2 {
+    color: #eee;
+    font-size: 21px;
+    font-weight: 600;
+    margin: 0 0 7px;
+}
+
+.section-heading p {
+    color: #777;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* CARDS */
+
+.kartlar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.kart {
+    background: #1b1b1b;
+    border: 1px solid #303030;
+    border-radius: 11px;
+    padding: 28px 23px;
+    text-align: center;
+    transition: 0.25s ease;
+    animation: cardEnter 0.65s ease both;
+}
+
+.kart:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.kart:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.kart:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.kart:hover {
+    transform: translateY(-4px);
+    border-color: #555;
+    background: #202020;
+}
+
+.sekil {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #252525;
+    border: 1px solid #383838;
+    border-radius: 9px;
+    font-size: 25px;
+}
+
+.kart h3 {
+    color: #eee;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 9px;
+}
+
+.kart p {
+    color: #888;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 40px;
+    margin: 0 0 20px;
+}
+
+.kart button {
+    width: 100%;
+    padding: 12px 18px;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    background: #eee;
+    color: #111;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.kart button:hover {
+    background: #ccc;
+    border-color: #ccc;
+}
+
+.kart button:active {
+    transform: scale(0.98);
+}
+
+/* SUPPORT */
+
+.support {
+    background: #1b1b1b;
+    border: 1px solid #303030;
+    border-radius: 11px;
+    padding: 25px;
+    margin-top: 30px;
+    animation: pageEnter 0.8s ease both;
+}
+
+.support h2 {
+    color: #eee;
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0 0 7px;
+}
+
+.support > p {
+    color: #777;
+    font-size: 12px;
+    margin: 0 0 20px;
+}
+
+/* PROBLEM BUTTONS */
+
+.problemButtons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.problemButtons button {
+    background: #222;
+    border: 1px solid #393939;
+    border-radius: 7px;
+    padding: 13px 12px;
+    color: #bbb;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.problemButtons button:hover {
+    background: #292929;
+    border-color: #666;
+    color: #fff;
+}
+
+/* SOLUTION */
+
+.solutionBox {
+    background: #202020;
+    border: 1px solid #353535;
+    border-radius: 8px;
+    padding: 17px;
+    margin-top: 17px;
+    min-height: 100px;
+}
+
+.solutionBox h3 {
+    color: #ddd;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.solutionBox p {
+    color: #888;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* FOOTER */
+
+.site-footer {
+    max-width: 1350px;
+    margin: 0 auto;
+    padding: 20px 25px 25px;
+}
+
+.footer-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    padding: 28px;
+    background: #1b1b1b;
+    border: 1px solid #303030;
+    border-radius: 11px;
+}
+
+.footer-column h3 {
+    color: #fff;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin: 0 0 12px;
+}
+
+.footer-column h4 {
+    color: #eee;
+    font-size: 13px;
+    margin: 0 0 13px;
+}
+
+.footer-column p,
+.footer-column li {
+    color: #888;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.footer-column p {
+    max-width: 350px;
+    margin: 0;
+}
+
+.footer-column ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-column li {
+    margin-bottom: 8px;
+}
+
+.footer-column a {
+    color: #aaa;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.footer-column a:hover {
+    color: #fff;
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 20px;
+}
+
+.footer-bottom p {
+    color: #555;
+    font-size: 11px;
+    margin: 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+    .kartlar {
+        grid-template-columns: repeat(2, 1fr);
     }
 
-    .nav {
-        animation: navbarEnter 0.7s ease both;
+    .problemButtons {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .home-container {
+        padding: 25px 15px;
     }
 
-    .esas {
-        animation: contentEnter 0.8s ease 0.15s both;
+    .hero {
+        padding: 30px 20px;
+    }
+
+    .hero h1 {
+        font-size: 25px;
+    }
+
+    .kartlar {
+        grid-template-columns: 1fr;
     }
 
     .kart {
-        opacity: 0;
-        animation: cardEnter 0.65s ease forwards;
-    }
-
-    .kart:nth-child(1) {
-        animation-delay: 0.35s;
-    }
-
-    .kart:nth-child(2) {
-        animation-delay: 0.5s;
-    }
-
-    .kart:nth-child(3) {
-        animation-delay: 0.65s;
+        padding: 25px 20px;
     }
 
     .support {
-        animation: contentEnter 0.8s ease 0.75s both;
+        padding: 20px;
+    }
+
+    .problemButtons {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-container {
+        grid-template-columns: 1fr;
+        padding: 22px;
     }
 
     .site-footer {
-        animation: footerEnter 0.8s ease 0.9s both;
+        padding: 15px 15px 20px;
     }
+}
 
-    @keyframes navbarEnter {
-        from {
-            opacity: 0;
-            transform: translateY(-25px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    #gb-loading,
+    .loading-logo,
+    .loading-progress,
+    .home-container,
+    .kart,
+    .site-footer {
+        animation: none;
+        transition: none;
     }
+}
 
-    @keyframes contentEnter {
-        from {
-            opacity: 0;
-            transform: translateY(25px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    @keyframes cardEnter {
-        from {
-            opacity: 0;
-            transform: translateY(35px) scale(0.97);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-    }
-
-    @keyframes footerEnter {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-
-    .nav .logo {
-        color: #FFFFFF;
-        font-size: 29px;
-        font-weight: bold;
-        letter-spacing: -1.5px;
-        transition: 0.25s ease;
-    }
-
-    .nav .logo:hover {
-        color: #BBBBBB;
-    }
-
-    .kart {
-        transition:
-            transform 0.25s ease,
-            box-shadow 0.25s ease,
-            border-color 0.25s ease;
-    }
-
-    .kart:hover {
-        transform: translateY(-7px);
-    }
-
-    .kart button,
-    .problemButtons button {
-        transition: 0.25s ease;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-            animation-duration: 0.01ms !important;
-            animation-delay: 0ms !important;
-            transition-duration: 0.01ms !important;
-        }
-
-        .kart {
-            opacity: 1;
-        }
-    }
 </style>
 {% endblock %}
 
 {% block content %}
 
-<div class="esas">
-    <h1>Welcome to Gbit</h1>
-    <p>Your software world starts here. Get free apps and useful tools.</p>
+<div class="home-container">
+
+    <!-- HERO -->
+
+    <section class="hero">
+        <h1>Welcome to Gbit</h1>
+
+        <p>
+            Your software world starts here.
+            Get free apps and useful tools.
+        </p>
+
+        <div class="hero-line"></div>
+    </section>
+
+
+    <!-- DOWNLOADS -->
+
+    <div class="section-heading">
+        <h2>Explore Downloads</h2>
+        <p>Choose a platform and discover available downloads.</p>
+    </div>
+
+
+    <section class="kartlar">
+
+        <div class="kart">
+
+            <div class="sekil">💻</div>
+
+            <h3>Windows Apps</h3>
+
+            <p>
+                Get apps for your Windows computer.
+            </p>
+
+            <button class="Comp">
+                Download
+            </button>
+
+        </div>
+
+
+        <div class="kart">
+
+            <div class="sekil">📱</div>
+
+            <h3>Android Apps</h3>
+
+            <p>
+                Get free apps and games for your phone.
+            </p>
+
+            <button class="Mob">
+                Download
+            </button>
+
+        </div>
+
+
+        <div class="kart">
+
+            <div class="sekil">🎮</div>
+
+            <h3>PC Games</h3>
+
+            <p>
+                Discover games for your computer.
+            </p>
+
+            <button class="Gam">
+                View Games
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- SUPPORT -->
+
+    <section class="support">
+
+        <h2>Common Problems</h2>
+
+        <p>
+            Choose your problem to see a possible solution.
+        </p>
+
+
+        <div class="problemButtons">
+
+            <button onclick="ShowSolution('download')">
+                Download does not start
+            </button>
+
+            <button onclick="ShowSolution('slow')">
+                Download is slow
+            </button>
+
+            <button onclick="ShowSolution('install')">
+                Installation did not work
+            </button>
+
+            <button onclick="ShowSolution('login')">
+                I cannot log in
+            </button>
+
+            <button onclick="ShowSolution('virus')">
+                Antivirus stopped the file
+            </button>
+
+            <button onclick="ShowSolution('missing')">
+                DLL file is missing
+            </button>
+
+        </div>
+
+
+        <div class="solutionBox">
+
+            <h3>Help</h3>
+
+            <p id="solutionText">
+                Click a button to see the help.
+            </p>
+
+        </div>
+
+    </section>
+
 </div>
 
-<section class="kartlar">
 
-    <div class="kart">
-        <div class="sekil">💻</div>
-        <h3>Windows Apps</h3>
-        <p>Get apps for your Windows computer.</p>
-        <button class="Comp">Download</button>
-    </div>
-
-    <div class="kart">
-        <div class="sekil">📱</div>
-        <h3>Android Apps</h3>
-        <p>Get free apps and games for your phone.</p>
-        <button class="Mob">Download</button>
-    </div>
-
-    <div class="kart">
-        <div class="sekil">🎮</div>
-        <h3>PC Games</h3>
-        <p>Discover games for your computer.</p>
-        <button class="Gam">View Games</button>
-    </div>
-
-</section>
-
-<section class="support">
-
-    <h2>Common Problems</h2>
-    <p>Choose your problem to see a possible solution.</p>
-
-    <div class="problemButtons">
-        <button onclick="ShowSolution('download')">
-            Download does not start
-        </button>
-
-        <button onclick="ShowSolution('slow')">
-            Download is slow
-        </button>
-
-        <button onclick="ShowSolution('install')">
-            Installation did not work
-        </button>
-
-        <button onclick="ShowSolution('login')">
-            I cannot log in
-        </button>
-
-        <button onclick="ShowSolution('virus')">
-            Antivirus stopped the file
-        </button>
-
-        <button onclick="ShowSolution('missing')">
-            DLL file is missing
-        </button>
-    </div>
-
-    <div class="solutionBox">
-        <h3>Help</h3>
-        <p id="solutionText">
-            Click a button to see the help.
-        </p>
-    </div>
-
-</section>
+<!-- FOOTER -->
 
 <footer class="site-footer">
 
     <div class="footer-container">
 
         <div class="footer-column brand-info">
-            <h3 style="color: #FFFFFF;">Gbit</h3>
+
+            <h3>GBIT</h3>
+
             <p>
                 Discover useful software, applications and games
                 in one place.
             </p>
+
         </div>
 
+
         <div class="footer-column">
+
             <h4>Contact Us</h4>
 
             <ul>
+
                 <li>Email: cahidkr@gamil.com</li>
 
                 <li>
@@ -225,77 +643,128 @@
                         YouTube Channel
                     </a>
                 </li>
+
             </ul>
+
         </div>
 
     </div>
 
+
     <div class="footer-bottom">
-        <p>&copy; 2026 Gbit. All rights reserved.</p>
+
+        <p>
+            &copy; 2026 Gbit. All rights reserved.
+        </p>
+
     </div>
 
 </footer>
 
 {% endblock %}
 
+
 {% block scripts %}
+
 <script src="{{ url_for('static', filename='Elements.js') }}" defer></script>
+
 <script src="{{ url_for('static', filename='DowloadElement.js') }}" defer></script>
 
 <script>
+
+    /* DOWNLOAD NAVIGATION */
+
     const Comp = document.getElementsByClassName("Comp");
     const Mob = document.getElementsByClassName("Mob");
     const Gam = document.getElementsByClassName("Gam");
 
+
     Comp[0].addEventListener("click", function () {
+
         localStorage.setItem("Secilmis", "Computer");
+
         window.location.href = "{{ url_for('downloads') }}";
+
     });
+
 
     Mob[0].addEventListener("click", function () {
+
         localStorage.setItem("Secilmis", "Mobil");
+
         window.location.href = "{{ url_for('downloads') }}";
+
     });
+
 
     Gam[0].addEventListener("click", function () {
+
         localStorage.setItem("Secilmis", "Game");
+
         window.location.href = "{{ url_for('downloads') }}";
+
     });
 
+
+    /* SUPPORT SYSTEM */
+
     function ShowSolution(problem) {
+
         const text = document.getElementById("solutionText");
 
         switch (problem) {
+
             case "download":
+
                 text.textContent =
                     "Check your internet connection. Then try downloading again.";
+
                 break;
+
 
             case "slow":
+
                 text.textContent =
                     "Close other downloads and check your internet connection.";
+
                 break;
+
 
             case "install":
+
                 text.textContent =
                     "Check the installation instructions and make sure the file is compatible with your computer.";
+
                 break;
+
 
             case "login":
+
                 text.textContent =
                     "Check your username and password. If you forgot your password, use the password recovery option.";
+
                 break;
+
 
             case "virus":
+
                 text.textContent =
                     "Your antivirus may have blocked the file. Only open files from trusted sources and check the security warning before continuing.";
+
                 break;
 
+
             case "missing":
+
                 text.textContent =
                     "Check which DLL file is missing. Install the required official software package instead of downloading random DLL files.";
+
                 break;
+
         }
+
     }
+
 </script>
+
 {% endblock %}

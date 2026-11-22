@@ -6,150 +6,190 @@
 {% block head %}
 <style>
     * {
-        margin: 0;
-        padding: 0;
         box-sizing: border-box;
-        font-family: 'Lucida Sans', 'Lucida Sans Regular',
-            'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
     }
 
-    :root {
-        --black: #111111;
-        --dark: #222222;
-        --gray: #666666;
-        --light-gray: #F2F2F2;
-        --white: #FFFFFF;
-        --border: #E2E2E2;
-        --shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
-        --transition: 0.25s ease;
+    /* LOADING SCREEN */
+
+    #gb-loading {
+        position: fixed;
+        inset: 0;
+        background: #111;
+        z-index: 999999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        transition: opacity 0.5s ease, visibility 0.5s ease;
     }
 
-    html {
-        scroll-behavior: smooth;
+    #gb-loading.hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
     }
 
-    body {
-        background: var(--light-gray);
-        color: var(--dark);
-        line-height: 1.6;
-        min-height: 100vh;
-        overflow-x: hidden;
+    .loading-logo {
+        font-size: 38px;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: 7px;
+        animation: logoPulse 1.2s ease-in-out infinite;
     }
 
-    @keyframes fadeUp {
+    .loading-line {
+        width: 160px;
+        height: 3px;
+        background: #303030;
+        margin-top: 25px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .loading-progress {
+        width: 40%;
+        height: 100%;
+        background: #fff;
+        border-radius: 10px;
+        animation: loadingMove 1s ease-in-out infinite;
+    }
+
+    .loading-text {
+        margin-top: 17px;
+        color: #777;
+        font-size: 11px;
+        letter-spacing: 3px;
+    }
+
+    @keyframes logoPulse {
+        0%, 100% {
+            opacity: 0.5;
+            transform: scale(0.97);
+        }
+
+        50% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes loadingMove {
+        0% {
+            transform: translateX(-120%);
+        }
+
+        100% {
+            transform: translateX(350%);
+        }
+    }
+
+    /* PAGE */
+
+    .support-container {
+        max-width: 1350px;
+        margin: 0 auto;
+        padding: 40px 25px;
+        color: #eee;
+        animation: pageEnter 0.7s ease both;
+    }
+
+    @keyframes pageEnter {
         from {
             opacity: 0;
-            transform: translateY(25px);
+            transform: translateY(12px);
         }
+
         to {
             opacity: 1;
             transform: translateY(0);
         }
     }
 
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-
     /* HEADER */
 
-    .header {
-        text-align: center;
-        padding: 65px 20px 35px;
-        animation: fadeUp 0.75s ease 0.12s both;
+    .support-header {
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 12px;
+        padding: 28px;
+        margin-bottom: 25px;
     }
 
-    .header h1 {
-        font-size: clamp(32px, 5vw, 46px);
-        line-height: 1.2;
-        color: var(--black);
-        letter-spacing: -1.5px;
+    .support-header h1 {
+        color: #fff !important;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        margin: 0 0 8px;
     }
 
-    .header p {
-        margin-top: 14px;
-        color: var(--gray);
-        font-size: 15px;
+    .support-header p {
+        color: #999 !important;
+        font-size: 14px;
+        margin: 0;
     }
 
-    /* MAIN CONTENT */
+    /* CONTENT */
 
-    .content {
-        width: min(900px, 90%);
-        margin: 0 auto 65px;
+    .support-content {
+        max-width: 850px;
         display: flex;
         flex-direction: column;
-        gap: 24px;
+        gap: 22px;
     }
 
-    .card {
-        background: var(--white);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 32px;
-        box-shadow: var(--shadow);
-        transition: border-color var(--transition),
-                    box-shadow var(--transition),
-                    transform var(--transition);
-        animation: fadeUp 0.7s ease both;
+    /* CARDS */
+
+    .support-card {
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 11px;
+        padding: 28px;
+        transition: border-color 0.2s, transform 0.2s;
     }
 
-    .card:nth-child(1) {
-        animation-delay: 0.25s;
-    }
-
-    .card:nth-child(2) {
-        animation-delay: 0.4s;
-    }
-
-    .card:hover {
-        border-color: #CCCCCC;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.09);
-        transform: translateY(-3px);
+    .support-card:hover {
+        border-color: #484848;
+        transform: translateY(-2px);
     }
 
     .section-heading {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 13px;
         margin-bottom: 24px;
     }
 
     .section-icon {
-        width: 48px;
-        height: 48px;
+        width: 46px;
+        height: 46px;
         flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #F0F0F0;
-        border: 1px solid #E5E5E5;
-        border-radius: 10px;
-        font-size: 23px;
-        transition: transform var(--transition),
-                    background var(--transition);
+        background: #292929;
+        border: 1px solid #404040;
+        border-radius: 8px;
+        font-size: 21px;
+        transition: 0.2s;
     }
 
-    .card:hover .section-icon {
-        transform: scale(1.06);
-        background: #E8E8E8;
+    .support-card:hover .section-icon {
+        background: #353535;
+        transform: scale(1.05);
     }
 
     .section-heading h2 {
-        color: var(--black);
-        font-size: 22px;
-        line-height: 1.4;
+        color: #eee;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
     }
 
     .section-heading p {
-        color: var(--gray);
-        font-size: 13px;
-        margin-top: 3px;
+        color: #777;
+        font-size: 12px;
+        margin-top: 4px;
     }
 
     /* INSTRUCTIONS */
@@ -159,51 +199,44 @@
         counter-reset: step;
         display: flex;
         flex-direction: column;
-        gap: 18px;
+        gap: 17px;
     }
 
     .steps li {
         counter-increment: step;
         position: relative;
-        padding: 2px 0 2px 48px;
-        color: #555555;
-        font-size: 14px;
-        line-height: 1.9;
-        animation: fadeUp 0.5s ease both;
+        padding: 5px 0 5px 48px;
+        color: #999;
+        font-size: 13px;
+        line-height: 1.8;
     }
-
-    .steps li:nth-child(1) { animation-delay: 0.45s; }
-    .steps li:nth-child(2) { animation-delay: 0.52s; }
-    .steps li:nth-child(3) { animation-delay: 0.59s; }
-    .steps li:nth-child(4) { animation-delay: 0.66s; }
-    .steps li:nth-child(5) { animation-delay: 0.73s; }
 
     .steps li::before {
         content: counter(step);
         position: absolute;
         left: 0;
-        top: 2px;
+        top: 3px;
         width: 32px;
         height: 32px;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #222222;
-        color: white;
-        border-radius: 8px;
-        font-size: 13px;
+        background: #292929;
+        border: 1px solid #414141;
+        color: #eee;
+        border-radius: 7px;
+        font-size: 12px;
         font-weight: bold;
-        transition: background var(--transition),
-                    transform var(--transition);
+        transition: 0.2s;
     }
 
     .steps li:hover::before {
-        background: #555555;
-        transform: scale(1.08);
+        background: #444;
+        border-color: #666;
     }
 
     .steps b {
-        color: #222222;
+        color: #eee;
     }
 
     /* NOTE */
@@ -213,23 +246,26 @@
         align-items: flex-start;
         gap: 13px;
         margin-top: 25px;
-        padding: 18px;
-        background: #F5F5F5;
-        border: 1px solid #E5E5E5;
-        border-left: 4px solid #333333;
+        padding: 17px;
+        background: #222;
+        border: 1px solid #353535;
+        border-left: 3px solid #888;
         border-radius: 7px;
-        animation: fadeIn 0.7s ease 0.8s both;
     }
 
     .note-icon {
-        font-size: 21px;
+        font-size: 19px;
         flex-shrink: 0;
     }
 
     .note p {
-        color: #555555;
-        font-size: 13px;
-        line-height: 1.9;
+        color: #999;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .note b {
+        color: #eee;
     }
 
     /* CONTACT FORM */
@@ -237,51 +273,54 @@
     .supportForm {
         display: flex;
         flex-direction: column;
-        gap: 18px;
+        gap: 19px;
         margin-top: 5px;
     }
 
     .form-group {
         display: flex;
         flex-direction: column;
-        gap: 7px;
+        gap: 9px;
     }
 
     .form-group label {
-        color: #333333;
+        color: #ddd;
         font-size: 13px;
-        font-weight: bold;
+        font-weight: 600;
     }
 
     .supportForm input,
     .supportForm textarea,
     .supportForm select {
         width: 100%;
-        padding: 13px 14px;
-        border: 1px solid #DDDDDD;
+        padding: 13px;
+        background: #222;
+        border: 1px solid #393939;
         border-radius: 7px;
-        font-size: 14px;
+        color: #eee;
+        font-size: 13px;
+        font-family: inherit;
         outline: none;
-        background: #FAFAFA;
-        color: #222222;
-        transition: border-color var(--transition),
-                    box-shadow var(--transition),
-                    background var(--transition),
-                    transform var(--transition);
+        transition: 0.2s;
+    }
+
+    .supportForm input:hover,
+    .supportForm textarea:hover,
+    .supportForm select:hover {
+        border-color: #666;
+        background: #252525;
     }
 
     .supportForm input:focus,
     .supportForm textarea:focus,
     .supportForm select:focus {
-        border-color: #555555;
-        background: #FFFFFF;
-        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
-        transform: translateY(-1px);
+        border-color: #888;
+        background: #252525;
     }
 
     .supportForm input::placeholder,
     .supportForm textarea::placeholder {
-        color: #999999;
+        color: #777;
     }
 
     .supportForm textarea {
@@ -294,25 +333,32 @@
         cursor: pointer;
     }
 
+    .supportForm select option {
+        background: #222;
+        color: #eee;
+    }
+
+    /* BUTTON */
+
     .supportForm button {
         width: fit-content;
         min-width: 180px;
         padding: 13px 22px;
-        background: #222222;
-        color: white;
-        border: 1px solid #222222;
-        border-radius: 7px;
-        font-size: 14px;
+        background: #eee;
+        color: #111;
+        border: 1px solid #eee;
+        border-radius: 6px;
+        font-size: 12px;
         font-weight: 600;
+        font-family: inherit;
         cursor: pointer;
-        transition: var(--transition);
+        transition: 0.2s;
     }
 
     .supportForm button:hover {
-        background: #FFFFFF;
-        color: #111111;
+        background: #ccc;
+        border-color: #ccc;
         transform: translateY(-2px);
-        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
     }
 
     .supportForm button:active {
@@ -321,71 +367,40 @@
 
     /* FOOTER */
 
-    .site-footer {
-        background: var(--black);
-        color: #EEEEEE;
-        padding: 28px 6%;
-        border-top: 1px solid #333333;
+    .support-footer {
+        max-width: 850px;
         text-align: center;
-        font-size: 13px;
-        animation: fadeIn 0.8s ease 0.5s both;
+        color: #555;
+        padding: 25px 0;
+        font-size: 11px;
     }
 
-    .site-footer p {
-        color: #999999;
-    }
-
-    /* ACCESSIBILITY */
-
-    button:focus-visible,
-    a:focus-visible,
-    input:focus-visible,
-    textarea:focus-visible,
-    select:focus-visible {
-        outline: 2px solid #777777;
-        outline-offset: 4px;
-    }
-
-    /* TABLET AND MOBILE */
+    /* RESPONSIVE */
 
     @media (max-width: 768px) {
-        .header {
-            padding: 48px 18px 25px;
+        .support-container {
+            padding: 25px 15px;
         }
 
-        .content {
-            width: 92%;
-            gap: 18px;
-            margin-bottom: 40px;
+        .support-header {
+            padding: 20px;
         }
 
-        .card {
-            padding: 24px 20px;
+        .support-header h1 {
+            font-size: 25px;
         }
 
-        .section-heading h2 {
-            font-size: 20px;
-        }
-
-        .steps {
-            gap: 16px;
-        }
-
-        .steps li {
-            font-size: 13px;
+        .support-card {
+            padding: 22px 20px;
         }
 
         .supportForm button {
             width: 100%;
         }
-
-        .site-footer {
-            padding: 22px 15px;
-        }
     }
 
     @media (max-width: 380px) {
-        .card {
+        .support-card {
             padding: 20px 15px;
         }
 
@@ -396,15 +411,15 @@
         .section-icon {
             width: 42px;
             height: 42px;
-            font-size: 20px;
+            font-size: 19px;
         }
 
         .section-heading h2 {
-            font-size: 18px;
+            font-size: 16px;
         }
 
         .steps li {
-            padding-left: 40px;
+            padding-left: 42px;
         }
 
         .note {
@@ -416,9 +431,8 @@
         *,
         *::before,
         *::after {
-            scroll-behavior: auto !important;
-            transition-duration: 0.01ms !important;
             animation: none !important;
+            transition: none !important;
         }
     }
 </style>
@@ -426,110 +440,279 @@
 
 {% block content %}
 
-<header class="header">
-    <h1>Support</h1>
-    <p>Need help? Find answers or send us a message.</p>
-</header>
+<!-- LOADING -->
 
-<main class="content">
+<div id="gb-loading">
 
-    <section class="card">
-        <div class="section-heading">
-            <div class="section-icon">📖</div>
-            <div>
-                <h2>How to use this website</h2>
-                <p>Follow these simple steps to get started.</p>
-            </div>
-        </div>
+    <div class="loading-logo">
+        GBIT
+    </div>
 
-        <ol class="steps">
-            <li>First, click on the <b>Login</b> button and enter your username and password.</li>
-            <li>After login, go to the <b>Home</b> page to see all available products.</li>
-            <li>Each product card shows details like name, type, and description.</li>
-            <li>Go to the <b>Downloads</b> page to download applications or games.</li>
-            <li>Click the <b>Download</b> button next to any item to start downloading.</li>
-        </ol>
+    <div class="loading-line">
+        <div class="loading-progress"></div>
+    </div>
 
-        <div class="note">
-            <div class="note-icon">💡</div>
-            <p>
-                <b>Having a problem?</b><br>
-                Try refreshing the page first. If the problem continues,
-                send us a message using the contact form below.
-            </p>
-        </div>
-    </section>
+    <div class="loading-text">
+        LOADING...
+    </div>
 
-    <section class="card">
-        <div class="section-heading">
-            <div class="section-icon">✉️</div>
-            <div>
-                <h2>Contact Support</h2>
-                <p>Send us your question or report a problem.</p>
-            </div>
-        </div>
+</div>
 
-        <form class="supportForm"
-              action="https://formspree.io/f/mlgyzgny"
-              method="POST">
 
-            <div class="form-group">
-                <label for="name">Your Name</label>
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Enter your name"
-                    autocomplete="name"
-                    required
-                >
+<div class="support-container">
+
+    <!-- HEADER -->
+
+    <div class="support-header">
+
+        <h1>Support</h1>
+
+        <p>
+            Need help? Find answers or send us a message.
+        </p>
+
+    </div>
+
+
+    <main class="support-content">
+
+        <!-- HOW TO USE -->
+
+        <section class="support-card">
+
+            <div class="section-heading">
+
+                <div class="section-icon">📖</div>
+
+                <div>
+                    <h2>How to use this website</h2>
+                    <p>Follow these simple steps to get started.</p>
+                </div>
+
             </div>
 
-            <div class="form-group">
-                <label for="email">Your Email</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="Enter your email address"
-                    autocomplete="email"
-                    required
-                >
+
+            <ol class="steps">
+
+                <li>
+                    First, click on the <b>Login</b> button and enter your username and password.
+                </li>
+
+                <li>
+                    After login, go to the <b>Home</b> page to see all available products.
+                </li>
+
+                <li>
+                    Each product card shows details like name, type, and description.
+                </li>
+
+                <li>
+                    Go to the <b>Downloads</b> page to download applications or games.
+                </li>
+
+                <li>
+                    Click the <b>Download</b> button next to any item to start downloading.
+                </li>
+
+            </ol>
+
+
+            <!-- NOTE -->
+
+            <div class="note">
+
+                <div class="note-icon">💡</div>
+
+                <p>
+                    <b>Having a problem?</b><br>
+                    Try refreshing the page first. If the problem continues,
+                    send us a message using the contact form below.
+                </p>
+
             </div>
 
-            <div class="form-group">
-                <label for="subject">Subject</label>
-                <select id="subject" name="subject" required>
-                    <option value="" selected disabled>Select a subject</option>
-                    <option value="Technical Support">Technical Support</option>
-                    <option value="Download Problem">Download Problem</option>
-                    <option value="Bug Report">Bug Report</option>
-                    <option value="Account Issue">Account Issue</option>
-                    <option value="Feature Request">Feature Request</option>
-                    <option value="Other">Other</option>
-                </select>
+        </section>
+
+
+        <!-- CONTACT SUPPORT -->
+
+        <section class="support-card">
+
+            <div class="section-heading">
+
+                <div class="section-icon">✉️</div>
+
+                <div>
+                    <h2>Contact Support</h2>
+                    <p>Send us your question or report a problem.</p>
+                </div>
+
             </div>
 
-            <div class="form-group">
-                <label for="message">Your Message</label>
-                <textarea
-                    id="message"
-                    name="message"
-                    placeholder="Describe your problem or question..."
-                    rows="6"
-                    required
-                ></textarea>
-            </div>
 
-            <button type="submit">Send Message →</button>
+            <form
+                class="supportForm"
+                action="https://formspree.io/f/mlgyzgny"
+                method="POST"
+            >
 
-        </form>
-    </section>
+                <!-- NAME -->
 
-</main>
+                <div class="form-group">
 
-<footer class="site-footer">
-    <p>© 2026 Gbit. All rights reserved.</p>
-</footer>
+                    <label for="name">
+                        Your Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your name"
+                        autocomplete="name"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- EMAIL -->
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Your Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- SUBJECT -->
+
+                <div class="form-group">
+
+                    <label for="subject">
+                        Subject
+                    </label>
+
+                    <select id="subject" name="subject" required>
+
+                        <option value="" selected disabled>
+                            Select a subject
+                        </option>
+
+                        <option value="Technical Support">
+                            Technical Support
+                        </option>
+
+                        <option value="Download Problem">
+                            Download Problem
+                        </option>
+
+                        <option value="Bug Report">
+                            Bug Report
+                        </option>
+
+                        <option value="Account Issue">
+                            Account Issue
+                        </option>
+
+                        <option value="Feature Request">
+                            Feature Request
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- MESSAGE -->
+
+                <div class="form-group">
+
+                    <label for="message">
+                        Your Message
+                    </label>
+
+                    <textarea
+                        id="message"
+                        name="message"
+                        placeholder="Describe your problem or question..."
+                        rows="6"
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <!-- BUTTON -->
+
+                <button type="submit">
+                    Send Message →
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <div class="support-footer">
+        GBIT DASHBOARD
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+    /* LOADING ANIMATION */
+
+    function hideLoader() {
+
+        const loader = document.getElementById("gb-loading");
+
+        if (loader) {
+
+            loader.classList.add("hide");
+
+            setTimeout(function() {
+                loader.remove();
+            }, 600);
+
+        }
+
+    }
+
+    window.addEventListener("load", function() {
+
+        setTimeout(hideLoader, 500);
+
+    });
+
+
+    /* FAILSAFE */
+
+    setTimeout(hideLoader, 10000);
+
+</script>
 
 {% endblock %}

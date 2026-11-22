@@ -1,0 +1,587 @@
+
+{% extends "base.html" %}
+
+{% block title %}Change ZIP | Gbit{% endblock %}
+
+{% block content %}
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    /* LOADING SCREEN */
+
+    #gb-loading {
+        position: fixed;
+        inset: 0;
+        background: #111;
+        z-index: 999999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #gb-loading.hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .loading-logo {
+        font-size: 38px;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: 7px;
+        animation: logoPulse 1.2s ease-in-out infinite;
+    }
+
+    .loading-line {
+        width: 160px;
+        height: 3px;
+        background: #303030;
+        margin-top: 25px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .loading-progress {
+        width: 40%;
+        height: 100%;
+        background: #fff;
+        border-radius: 10px;
+        animation: loadingMove 1s ease-in-out infinite;
+    }
+
+    .loading-text {
+        margin-top: 17px;
+        color: #777;
+        font-size: 11px;
+        letter-spacing: 3px;
+    }
+
+    @keyframes logoPulse {
+        0%, 100% {
+            opacity: 0.5;
+            transform: scale(0.97);
+        }
+
+        50% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes loadingMove {
+        0% {
+            transform: translateX(-120%);
+        }
+
+        100% {
+            transform: translateX(350%);
+        }
+    }
+
+    /* PAGE */
+
+    .change-zip-container {
+        max-width: 1350px;
+        margin: 0 auto;
+        padding: 40px 25px;
+        color: #eee;
+        animation: pageEnter 0.7s ease both;
+    }
+
+    @keyframes pageEnter {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* HEADER */
+
+    .change-zip-header {
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 12px;
+        padding: 28px;
+        margin-bottom: 25px;
+    }
+
+    .change-zip-header h1 {
+        color: #fff !important;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        margin: 0 0 8px;
+    }
+
+    .change-zip-header p {
+        color: #999 !important;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* FORM CARD */
+
+    .change-zip-card {
+        max-width: 650px;
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 11px;
+        padding: 28px;
+    }
+
+    .card-title {
+        color: #eee;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 7px;
+    }
+
+    .card-description {
+        color: #777;
+        font-size: 12px;
+        margin-bottom: 20px;
+    }
+
+    /* PRODUCT NAME */
+
+    .product-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #222;
+        border: 1px solid #353535;
+        border-radius: 7px;
+        padding: 14px;
+        margin-bottom: 25px;
+        color: #eee;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .product-name-label {
+        color: #888;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        flex-shrink: 0;
+    }
+
+    /* ERROR */
+
+    .error {
+        background: #302020;
+        border: 1px solid #593535;
+        color: #e98a8a;
+        padding: 14px 16px;
+        border-radius: 7px;
+        margin-bottom: 20px;
+        font-size: 13px;
+    }
+
+    /* FILE INPUT */
+
+    .form-label {
+        display: block;
+        color: #ddd;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .file-input-wrapper {
+        margin-bottom: 18px;
+    }
+
+    input[type="file"] {
+        width: 100%;
+        padding: 13px;
+        background: #222;
+        border: 1px solid #393939;
+        border-radius: 7px;
+        color: #aaa;
+        font-size: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    input[type="file"]:hover {
+        border-color: #666;
+        background: #252525;
+    }
+
+    input[type="file"]::file-selector-button {
+        background: #353535;
+        border: 1px solid #505050;
+        color: #eee;
+        padding: 8px 13px;
+        border-radius: 5px;
+        margin-right: 12px;
+        cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+        background: #484848;
+    }
+
+    /* INFO */
+
+    .info {
+        background: #202020;
+        border: 1px solid #353535;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 25px;
+    }
+
+    .info-title {
+        color: #ddd;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .info-text {
+        color: #888;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    /* SELECTED FILE */
+
+    .selected-file {
+        display: none;
+        background: #252525;
+        border: 1px solid #444;
+        border-radius: 7px;
+        padding: 12px;
+        margin-bottom: 20px;
+        color: #ccc;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .selected-file.show {
+        display: block;
+    }
+
+    /* BUTTONS */
+
+    .form-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-top: 20px;
+        border-top: 1px solid #303030;
+    }
+
+    .form-buttons button,
+    .form-buttons a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 19px;
+        border: 1px solid #444;
+        border-radius: 6px;
+        background: #292929;
+        color: #eee;
+        text-decoration: none;
+        font-size: 12px;
+        font-family: inherit;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .form-buttons button {
+        background: #eee;
+        color: #111;
+        border-color: #eee;
+        font-weight: 600;
+        flex: 1;
+    }
+
+    .form-buttons button:hover {
+        background: #ccc;
+        border-color: #ccc;
+    }
+
+    .form-buttons a:hover {
+        background: #414141;
+        border-color: #666;
+        color: #fff;
+    }
+
+    /* FOOTER */
+
+    .change-zip-footer {
+        max-width: 650px;
+        text-align: center;
+        color: #555;
+        padding: 22px 0;
+        font-size: 11px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 600px) {
+        .change-zip-container {
+            padding: 25px 15px;
+        }
+
+        .change-zip-header {
+            padding: 20px;
+        }
+
+        .change-zip-header h1 {
+            font-size: 25px;
+        }
+
+        .change-zip-card {
+            padding: 20px;
+        }
+
+        .form-buttons {
+            flex-direction: column;
+        }
+
+        .form-buttons button,
+        .form-buttons a {
+            width: 100%;
+        }
+
+        .product-name {
+            flex-wrap: wrap;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #gb-loading,
+        .loading-logo,
+        .loading-progress,
+        .change-zip-container {
+            animation: none;
+            transition: none;
+        }
+    }
+</style>
+
+
+<!-- LOADING -->
+
+<div id="gb-loading">
+
+    <div class="loading-logo">
+        GBIT
+    </div>
+
+    <div class="loading-line">
+        <div class="loading-progress"></div>
+    </div>
+
+    <div class="loading-text">
+        LOADING...
+    </div>
+
+</div>
+
+
+<div class="change-zip-container">
+
+    <!-- HEADER -->
+
+    <div class="change-zip-header">
+
+        <h1>Change Product ZIP</h1>
+
+        <p>
+            Upload a new ZIP file for your product.
+        </p>
+
+    </div>
+
+
+    <!-- FORM CARD -->
+
+    <div class="change-zip-card">
+
+        <h2 class="card-title">
+            Product Files
+        </h2>
+
+        <p class="card-description">
+            Replace your existing product ZIP archive.
+        </p>
+
+
+        <!-- PRODUCT NAME -->
+
+        <div class="product-name">
+
+            <span class="product-name-label">
+                Product:
+            </span>
+
+            <strong>{{ product.name }}</strong>
+
+        </div>
+
+
+        <!-- ERROR -->
+
+        {% if error %}
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+        {% endif %}
+
+
+        <!-- UPLOAD FORM -->
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label for="product_file" class="form-label">
+                Select New ZIP File
+            </label>
+
+            <div class="file-input-wrapper">
+
+                <input
+                    type="file"
+                    id="product_file"
+                    name="product_file"
+                    accept=".zip,application/zip"
+                    required
+                >
+
+            </div>
+
+
+            <!-- SELECTED FILE -->
+
+            <div class="selected-file" id="selectedFile"></div>
+
+
+            <!-- INFORMATION -->
+
+            <div class="info">
+
+                <div class="info-title">
+                    Upload Information
+                </div>
+
+                <div class="info-text">
+                    Maximum file size: 50 MB.<br>
+                    Only valid ZIP files are accepted.<br>
+                    Your old ZIP will be replaced after a successful update.
+                </div>
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div class="form-buttons">
+
+                <button type="submit">
+                    Upload New ZIP
+                </button>
+
+                <a href="{{ url_for('dashboard') }}">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="change-zip-footer">
+        GBIT DASHBOARD
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+    /* SELECTED FILE */
+
+    const zipInput = document.getElementById("product_file");
+    const selectedFile = document.getElementById("selectedFile");
+
+    zipInput.addEventListener("change", function() {
+
+        const file = this.files[0];
+
+        if (!file) {
+            selectedFile.classList.remove("show");
+            return;
+        }
+
+        if (!file.name.toLowerCase().endsWith(".zip")) {
+            alert("Please select a valid ZIP file.");
+            this.value = "";
+            selectedFile.classList.remove("show");
+            return;
+        }
+
+        const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+
+        selectedFile.textContent =
+            "Selected: " + file.name + " (" + fileSize + " MB)";
+
+        selectedFile.classList.add("show");
+
+    });
+
+
+    /* LOADING ANIMATION */
+
+    function hideLoader() {
+
+        const loader = document.getElementById("gb-loading");
+
+        if (loader) {
+
+            loader.classList.add("hide");
+
+            setTimeout(function() {
+                loader.remove();
+            }, 600);
+
+        }
+
+    }
+
+    window.addEventListener("load", function() {
+
+        setTimeout(hideLoader, 500);
+
+    });
+
+
+    /* FAILSAFE */
+
+    setTimeout(hideLoader, 10000);
+
+</script>
+
+{% endblock %}

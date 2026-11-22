@@ -1,26 +1,30 @@
-
 {% extends "base.html" %}
 
 {% block title %}Login / Register | Gbit{% endblock %}
 
 {% block head %}
 <style>
+    * {
+        box-sizing: border-box;
+    }
+
     body {
         min-height: 100vh;
         display: flex;
         flex-direction: column;
-        background: #F2F2F2;
+        background: #111;
+        color: #eee;
         overflow-x: hidden;
     }
 
     @keyframes appear {
         from {
             opacity: 0;
-            transform: translateY(22px) scale(0.98);
+            transform: translateY(12px);
         }
         to {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translateY(0);
         }
     }
 
@@ -28,6 +32,8 @@
         from { opacity: 0; }
         to { opacity: 1; }
     }
+
+    /* PAGE */
 
     .login-main {
         flex: 1;
@@ -38,170 +44,183 @@
         padding: 55px 18px;
     }
 
+    /* CARD */
+
     .box {
         width: 100%;
         max-width: 430px;
-        padding: 36px 32px;
-        background: #FFFFFF;
-        border: 1px solid #E2E2E2;
-        border-radius: 12px;
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
-        animation: appear 0.65s ease 0.12s both;
-        transition: box-shadow 0.25s ease,
-                    border-color 0.25s ease;
+        padding: 32px 28px;
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 11px;
+        animation: appear 0.7s ease both;
+        transition: border-color 0.2s, transform 0.2s;
     }
 
     .box:hover {
-        border-color: #D2D2D2;
-        box-shadow: 0 13px 35px rgba(0, 0, 0, 0.09);
+        border-color: #484848;
+        transform: translateY(-2px);
     }
+
+    /* BRAND */
 
     .brand {
         text-align: center;
-        margin-bottom: 30px;
-        animation: fadeIn 0.7s ease 0.25s both;
+        margin-bottom: 28px;
+        animation: fadeIn 0.7s ease 0.2s both;
     }
 
     .brand .logo {
         display: inline-block;
-        color: #111111;
+        color: #fff;
         font-size: 30px;
-        font-weight: bold;
-        letter-spacing: -1px;
+        font-weight: 800;
+        letter-spacing: 7px;
     }
 
     .brand p {
-        color: #666666;
-        font-size: 13px;
+        color: #777;
+        font-size: 12px;
         margin-top: 8px;
     }
 
+    /* HEADINGS */
+
     .box h2 {
         text-align: center;
-        color: #111111;
-        font-size: 27px;
-        letter-spacing: -0.5px;
-        margin-bottom: 8px;
+        color: #fff;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        margin: 0 0 8px;
     }
 
     .subtitle {
         text-align: center;
-        color: #666666;
+        color: #999;
         font-size: 13px;
-        margin-bottom: 27px;
+        margin: 0 0 26px;
         line-height: 1.8;
     }
 
+    /* FORM */
+
     .input-group {
-        margin-bottom: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        margin-bottom: 19px;
     }
 
     .input-group label {
         display: block;
-        color: #333333;
-        font-size: 12px;
-        font-weight: bold;
-        margin-bottom: 8px;
+        color: #ddd;
+        font-size: 13px;
+        font-weight: 600;
     }
 
     .box input {
         display: block;
         width: 100%;
-        padding: 12px 14px;
-        border: 1px solid #DDDDDD;
+        padding: 13px;
+        background: #222;
+        border: 1px solid #393939;
         border-radius: 7px;
-        background: #FAFAFA;
-        color: #222222;
-        font-size: 14px;
+        color: #eee;
+        font-size: 13px;
+        font-family: inherit;
         outline: none;
-        transition: border-color 0.25s ease,
-                    background 0.25s ease,
-                    box-shadow 0.25s ease,
-                    transform 0.25s ease;
+        transition: 0.2s;
     }
 
     .box input::placeholder {
-        color: #999999;
+        color: #777;
+    }
+
+    .box input:hover {
+        border-color: #666;
+        background: #252525;
     }
 
     .box input:focus {
-        border-color: #555555;
-        background: #FFFFFF;
-        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
-        transform: translateY(-1px);
+        border-color: #888;
+        background: #252525;
     }
+
+    /* BUTTON */
 
     .btn {
         display: block;
         width: 100%;
-        padding: 12px 20px;
+        padding: 13px 22px;
         margin-top: 8px;
-        background: #222222;
-        color: #FFFFFF;
-        border: 1px solid #222222;
-        border-radius: 7px;
-        font-size: 14px;
-        font-weight: bold;
+        background: #eee;
+        color: #111;
+        border: 1px solid #eee;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        font-family: inherit;
         cursor: pointer;
-        transition: background 0.25s ease,
-                    color 0.25s ease,
-                    transform 0.25s ease,
-                    box-shadow 0.25s ease;
+        transition: 0.2s;
     }
 
     .btn:hover {
-        background: #FFFFFF;
-        color: #111111;
-        border-color: #111111;
+        background: #ccc;
+        border-color: #ccc;
         transform: translateY(-2px);
-        box-shadow: 0 7px 16px rgba(0, 0, 0, 0.09);
     }
 
     .btn:active {
         transform: translateY(0);
-        box-shadow: none;
     }
+
+    /* TOGGLE */
 
     .toggle {
         text-align: center;
         margin-top: 23px;
-        color: #666666;
+        color: #999;
         font-size: 12px;
         line-height: 1.8;
     }
 
     .toggle span {
-        color: #222222;
+        color: #eee;
         font-weight: bold;
         cursor: pointer;
         text-decoration: underline;
         text-underline-offset: 3px;
-        transition: color 0.25s ease;
+        transition: color 0.2s;
     }
 
     .toggle span:hover {
-        color: #777777;
+        color: #999;
     }
+
+    /* FOOTER */
 
     .footer-text {
         text-align: center;
         margin-top: 24px;
         padding-top: 18px;
-        border-top: 1px solid #EEEEEE;
-        color: #999999;
+        border-top: 1px solid #303030;
+        color: #555;
         font-size: 11px;
     }
 
     .login-main button:focus-visible,
     .login-main input:focus-visible,
     .toggle span:focus-visible {
-        outline: 2px solid #777777;
+        outline: 2px solid #888;
         outline-offset: 4px;
     }
 
+    /* RESPONSIVE */
+
     @media (max-width: 768px) {
         .login-main {
-            padding: 38px 18px;
+            padding: 38px 15px;
         }
 
         .box {
@@ -211,28 +230,27 @@
 
     @media (max-width: 480px) {
         .login-main {
-            padding: 28px 14px;
+            padding: 28px 15px;
         }
 
         .box {
-            padding: 30px 23px;
-            border-radius: 12px;
+            padding: 24px 20px;
         }
 
         .brand {
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
 
         .brand .logo {
-            font-size: 27px;
+            font-size: 26px;
         }
 
         .box h2 {
-            font-size: 24px;
+            font-size: 22px;
         }
 
         .subtitle {
-            margin-bottom: 23px;
+            margin-bottom: 22px;
         }
     }
 
@@ -241,7 +259,7 @@
         *::before,
         *::after {
             animation: none !important;
-            transition-duration: 0.01ms !important;
+            transition: none !important;
             scroll-behavior: auto !important;
         }
     }
@@ -254,7 +272,7 @@
     <div class="box" id="loginBox">
 
         <div class="brand">
-            <div class="logo">Gbit</div>
+            <div class="logo">GBIT</div>
             <p>Your software world starts here.</p>
         </div>
 
@@ -265,7 +283,7 @@
         </p>
 
         <div class="input-group" id="nameGroup">
-           <label for="name">Username</label>
+            <label for="name">Username</label>
             <input
                 type="text"
                 id="name"

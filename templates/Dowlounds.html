@@ -1,115 +1,250 @@
-<escape>{% extends "base.html" %}
+
+{% extends "base.html" %}
 
 {% block title %}Downloads - Gbit{% endblock %}
 
 {% block content %}
 
 <style>
-    .downloads-page {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 40px 24px 60px;
-        min-height: 65vh;
+    * {
         box-sizing: border-box;
     }
 
+    /* LOADING SCREEN */
+
+    #gb-loading {
+        position: fixed;
+        inset: 0;
+        background: #111;
+        z-index: 999999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #gb-loading.hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .loading-logo {
+        font-size: 38px;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: 7px;
+        animation: logoPulse 1.2s ease-in-out infinite;
+    }
+
+    .loading-line {
+        width: 160px;
+        height: 3px;
+        background: #303030;
+        margin-top: 25px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .loading-progress {
+        width: 40%;
+        height: 100%;
+        background: #fff;
+        border-radius: 10px;
+        animation: loadingMove 1s ease-in-out infinite;
+    }
+
+    .loading-text {
+        margin-top: 17px;
+        color: #777;
+        font-size: 11px;
+        letter-spacing: 3px;
+    }
+
+    @keyframes logoPulse {
+        0%, 100% {
+            opacity: 0.5;
+            transform: scale(0.97);
+        }
+
+        50% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes loadingMove {
+        0% {
+            transform: translateX(-120%);
+        }
+
+        100% {
+            transform: translateX(350%);
+        }
+    }
+
+    /* PAGE */
+
+    .downloads-page {
+        max-width: 1350px;
+        margin: 0 auto;
+        padding: 40px 25px 60px;
+        min-height: 65vh;
+        color: #eee;
+        animation: pageEnter 0.7s ease both;
+    }
+
+    @keyframes pageEnter {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* HEADER */
+
     .downloads-header {
-        text-align: center;
-        margin-bottom: 30px;
-        animation: downloadsFadeIn 0.5s ease;
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 12px;
+        padding: 28px;
+        margin-bottom: 25px;
     }
 
     .downloads-header h1 {
-        font-size: 36px;
-        margin: 0 0 12px;
-        color: var(--black);
+        color: #fff !important;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        margin: 0 0 8px;
     }
 
     .downloads-header p {
+        color: #999 !important;
+        font-size: 14px;
         margin: 0;
-        color: var(--gray);
-        font-size: 15px;
     }
 
+    /* SEARCH */
+
     .downloads-search {
-        max-width: 600px;
-        margin: 28px auto 35px;
+        max-width: 650px;
+        margin-bottom: 22px;
     }
 
     .downloads-search input {
         width: 100%;
-        box-sizing: border-box;
-        padding: 14px 18px;
-        border: 1px solid var(--border);
-        border-radius: 10px;
+        padding: 14px 16px;
+        background: #1b1b1b;
+        border: 1px solid #353535;
+        border-radius: 7px;
+        color: #eee;
+        font-size: 13px;
         outline: none;
-        background: var(--white);
-        color: var(--black);
-        font-size: 15px;
-        transition: var(--transition);
+        transition: 0.2s;
+    }
+
+    .downloads-search input:hover {
+        border-color: #666;
     }
 
     .downloads-search input:focus {
-        border-color: var(--gray);
-        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+        border-color: #888;
+        background: #222;
     }
+
+    .downloads-search input::placeholder {
+        color: #777;
+    }
+
+    /* PRODUCT COUNT */
 
     .downloads-count {
         margin-bottom: 18px;
-        color: var(--gray);
-        font-size: 14px;
+        color: #888;
+        font-size: 12px;
     }
+
+    /* PRODUCTS GRID */
 
     .downloads-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 24px;
+        gap: 22px;
     }
+
+    /* PRODUCT LINK */
 
     .product-card-link {
         display: block;
         min-width: 0;
         color: inherit;
         text-decoration: none;
-        animation: downloadsFadeIn 0.45s ease;
+        animation: cardEnter 0.5s ease both;
+    }
+
+    @keyframes cardEnter {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 
     .product-card {
         height: 100%;
-        box-sizing: border-box;
         overflow: hidden;
-        background: var(--white);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        transition: var(--transition);
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 10px;
+        transition: 0.25s ease;
     }
 
     .product-card-link:hover .product-card {
         transform: translateY(-5px);
-        box-shadow: var(--shadow);
+        border-color: #555;
+        background: #202020;
     }
 
+    /* PRODUCT IMAGE */
+
     .product-card-image {
-        height: 180px;
+        height: 185px;
         display: flex;
         justify-content: center;
         align-items: center;
         padding: 20px;
-        box-sizing: border-box;
-        background: var(--light-gray);
-        border-bottom: 1px solid var(--border);
+        background: #151515;
+        border-bottom: 1px solid #303030;
     }
 
     .product-card-image img {
         width: 100%;
         height: 100%;
         object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card-link:hover .product-card-image img {
+        transform: scale(1.06);
     }
 
     .product-placeholder {
         font-size: 48px;
-        color: var(--gray);
+        color: #666;
     }
+
+    /* PRODUCT BODY */
 
     .product-card-body {
         padding: 20px;
@@ -117,29 +252,34 @@
 
     .product-category {
         display: inline-block;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
         padding: 5px 9px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        color: var(--gray);
-        font-size: 12px;
+        background: #252525;
+        border: 1px solid #404040;
+        border-radius: 5px;
+        color: #aaa;
+        font-size: 11px;
     }
 
     .product-card-body h2 {
         margin: 0 0 10px;
-        font-size: 20px;
-        color: var(--black);
+        color: #eee;
+        font-size: 19px;
+        font-weight: 600;
         overflow-wrap: anywhere;
     }
 
     .product-description {
+        min-height: 66px;
         margin: 0;
-        color: var(--gray);
-        font-size: 14px;
-        line-height: 1.6;
+        color: #888;
+        font-size: 12px;
+        line-height: 1.7;
         overflow-wrap: anywhere;
         white-space: pre-line;
     }
+
+    /* CARD FOOTER */
 
     .product-card-footer {
         display: flex;
@@ -148,65 +288,59 @@
         gap: 12px;
         margin-top: 20px;
         padding-top: 15px;
-        border-top: 1px solid var(--border);
+        border-top: 1px solid #303030;
     }
 
     .product-version {
-        color: var(--gray);
-        font-size: 12px;
+        color: #777;
+        font-size: 11px;
     }
 
     .view-product {
         display: inline-block;
         padding: 9px 13px;
-        background: var(--black);
-        color: var(--white);
-        border-radius: 7px;
-        font-size: 13px;
+        background: #eee;
+        color: #111;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
         white-space: nowrap;
-        transition: var(--transition);
+        transition: 0.2s;
     }
 
     .product-card-link:hover .view-product {
-        background: var(--dark);
+        background: #ccc;
     }
+
+    /* EMPTY STATE */
 
     .downloads-empty {
         grid-column: 1 / -1;
         padding: 50px 20px;
         text-align: center;
-        background: var(--white);
-        border: 1px solid var(--border);
-        border-radius: 12px;
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 10px;
     }
 
     .downloads-empty h2 {
         margin: 0 0 10px;
-        color: var(--black);
-        font-size: 22px;
+        color: #eee;
+        font-size: 20px;
     }
 
     .downloads-empty p {
         margin: 0;
-        color: var(--gray);
-        font-size: 14px;
+        color: #888;
+        font-size: 13px;
     }
 
-    .product-card-link[hidden] {
+    .product-card-link[hidden],
+    .downloads-empty[hidden] {
         display: none;
     }
 
-    @keyframes downloadsFadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(10px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
+    /* RESPONSIVE */
 
     @media (max-width: 900px) {
         .downloads-grid {
@@ -217,11 +351,15 @@
 
     @media (max-width: 600px) {
         .downloads-page {
-            padding: 30px 16px 45px;
+            padding: 25px 15px 45px;
+        }
+
+        .downloads-header {
+            padding: 20px;
         }
 
         .downloads-header h1 {
-            font-size: 29px;
+            font-size: 25px;
         }
 
         .downloads-grid {
@@ -229,32 +367,63 @@
         }
 
         .product-card-image {
-            height: 160px;
+            height: 165px;
+        }
+
+        .product-card-body {
+            padding: 18px;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .product-card-link,
-        .downloads-header {
-            animation: none;
-        }
-
-        .product-card,
-        .view-product,
-        .downloads-search input {
-            transition: none;
+        *,
+        *::before,
+        *::after {
+            animation: none !important;
+            transition: none !important;
         }
     }
 </style>
 
+
+<!-- LOADING -->
+
+<div id="gb-loading">
+
+    <div class="loading-logo">
+        GBIT
+    </div>
+
+    <div class="loading-line">
+        <div class="loading-progress"></div>
+    </div>
+
+    <div class="loading-text">
+        LOADING...
+    </div>
+
+</div>
+
+
 <main class="downloads-page">
 
+    <!-- HEADER -->
+
     <header class="downloads-header">
+
         <h1>Downloads</h1>
-        <p>Discover and download useful software and applications.</p>
+
+        <p>
+            Discover and download useful software and applications.
+        </p>
+
     </header>
 
+
+    <!-- SEARCH -->
+
     <div class="downloads-search">
+
         <input
             type="search"
             id="productSearch"
@@ -262,11 +431,18 @@
             aria-label="Search products"
             autocomplete="off"
         >
+
     </div>
+
+
+    <!-- PRODUCT COUNT -->
 
     <div class="downloads-count" id="productCount" aria-live="polite">
         {{ products|length }} products
     </div>
+
+
+    <!-- PRODUCTS GRID -->
 
     <section class="downloads-grid" id="productsGrid">
 
@@ -276,26 +452,36 @@
             class="product-card-link"
             href="{{ url_for('product_details', product_id=product.id) }}"
             data-name="{{ product.name|lower }}"
-            data-description="{{ product.description|lower }}"
+            data-description="{{ product.description|default('', true)|lower }}"
             data-category="{{ product.category|default('Other', true)|lower }}"
         >
+
             <article class="product-card">
+
+                <!-- IMAGE -->
 
                 <div class="product-card-image">
 
                     {% if product.logo_url %}
+
                     <img
                         src="{{ product.logo_url }}"
                         alt="{{ product.name }} logo"
                         loading="lazy"
                     >
+
                     {% else %}
+
                     <div class="product-placeholder" aria-hidden="true">
                         &#128187;
                     </div>
+
                     {% endif %}
 
                 </div>
+
+
+                <!-- BODY -->
 
                 <div class="product-card-body">
 
@@ -303,15 +489,26 @@
                         {{ product.category|default('Other', true) }}
                     </span>
 
-                    <h2>{{ product.name }}</h2>
+                    <h2>
+                        {{ product.name }}
+                    </h2>
 
                     <p class="product-description">
+
                         {% if product.description %}
+
                             {{ product.description|truncate(140, true, '...') }}
+
                         {% else %}
+
                             No description available.
+
                         {% endif %}
+
                     </p>
+
+
+                    <!-- FOOTER -->
 
                     <div class="product-card-footer">
 
@@ -328,40 +525,64 @@
                 </div>
 
             </article>
+
         </a>
 
         {% else %}
 
         <div class="downloads-empty" id="emptyProducts">
+
             <h2>No products yet</h2>
-            <p>There are no products available right now. Please check back later.</p>
+
+            <p>
+                There are no products available right now. Please check back later.
+            </p>
+
         </div>
 
         {% endfor %}
 
+
+        <!-- NO SEARCH RESULTS -->
+
         <div class="downloads-empty" id="noSearchResults" hidden>
+
             <h2>No products found</h2>
-            <p>Try another search term.</p>
+
+            <p>
+                Try another search term.
+            </p>
+
         </div>
 
     </section>
 
+
 </main>
+
 
 {% endblock %}
 
+
 {% block scripts %}
+
 <script>
+
+    /* PRODUCT SEARCH */
+
     const productSearch = document.getElementById("productSearch");
     const productCards = document.querySelectorAll(".product-card-link");
     const productCount = document.getElementById("productCount");
     const noSearchResults = document.getElementById("noSearchResults");
 
     productSearch.addEventListener("input", function () {
+
         const searchText = this.value.trim().toLowerCase();
+
         let visibleCount = 0;
 
         productCards.forEach(function (card) {
+
             const name = card.dataset.name || "";
             const description = card.dataset.description || "";
             const category = card.dataset.category || "";
@@ -376,6 +597,7 @@
             if (matches) {
                 visibleCount++;
             }
+
         });
 
         productCount.textContent =
@@ -383,6 +605,39 @@
 
         noSearchResults.hidden =
             visibleCount !== 0 || productCards.length === 0;
+
     });
+
+
+    /* LOADING ANIMATION */
+
+    function hideLoader() {
+
+        const loader = document.getElementById("gb-loading");
+
+        if (loader) {
+
+            loader.classList.add("hide");
+
+            setTimeout(function() {
+                loader.remove();
+            }, 600);
+
+        }
+
+    }
+
+    window.addEventListener("load", function () {
+
+        setTimeout(hideLoader, 500);
+
+    });
+
+
+    /* FAILSAFE */
+
+    setTimeout(hideLoader, 10000);
+
 </script>
-{% endblock %}</escape>
+
+{% endblock %}
