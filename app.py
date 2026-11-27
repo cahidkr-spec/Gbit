@@ -15,7 +15,8 @@ from flask import (
     url_for,
     g,
     abort,
-    Response
+    Response,
+    send_from_directory
 )
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
@@ -202,6 +203,13 @@ def admin_required_json():
 
     return None
 
+# GOOGLE SEARCH CONSOLE VERIFICATION
+@app.route("/google9bf4f04cdfd17478.html")
+def google_verification():
+    return send_from_directory(
+        app.root_path,
+        "google9bf4f04cdfd17478.html"
+    )
 
 # HOME
 @app.route("/")
