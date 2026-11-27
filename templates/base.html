@@ -6,6 +6,17 @@
 
     <title>{% block title %}Gbit{% endblock %}</title>
 
+    <meta name="description" content="{% block description %}Gbit - free software, apps and games downloads.{% endblock %}">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://gbit-1.onrender.com{{ request.path }}">
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="Gbit">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ self.title() }}">
+    <meta property="og:description" content="{{ self.description() }}">
+    <meta property="og:url" content="https://gbit-1.onrender.com{{ request.path }}">
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='Css.css') }}">
 
@@ -31,16 +42,17 @@
                 <a href="{{ url_for('support') }}">Support</a>
             </li>
             <li>
-    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
             </li>
         </ul>
 
         <div class="user-menu">
-           <a class="upload-btn"
-   href="{{ url_for('upload') }}"
-   style="text-decoration: none;">
-    Upload Product
-</a>
+            <a class="upload-btn"
+               href="{{ url_for('upload') }}"
+               style="text-decoration: none;">
+                Upload Product
+            </a>
+
             <a class="giris"
                id="GirisButon"
                href="{{ url_for('login') }}"

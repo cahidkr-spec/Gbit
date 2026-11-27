@@ -14,7 +14,8 @@ from flask import (
     redirect,
     url_for,
     g,
-    abort
+    abort,
+    Response
 )
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
@@ -67,7 +68,7 @@ MAX_ZIP_SIZE = 50 * 1024 * 1024
 MAX_IMAGE_SIZE = 5 * 1024 * 1024
 MAX_SCREENSHOTS = 5
 MAX_COMMENT_LENGTH = 1000
-
+BASE_URL = "https://gbit-1.onrender.com"
 
 def get_public_image_url(path):
     return supabase.storage.from_(LOGO_BUCKET).get_public_url(path)
@@ -402,9 +403,6 @@ def dashboard():
 # DOWNLOADS
 @app.route("/downloads")
 def downloads():
-    if "username" not in session:
-        return redirect(url_for("login"))
-
     try:
         result = supabase.table("products").select(
             "*"
@@ -430,9 +428,6 @@ def downloads():
 # PRODUCT DETAILS
 @app.route("/product/<int:product_id>")
 def product_details(product_id):
-    if "username" not in session:
-        return redirect(url_for("login"))
-
     try:
         result = supabase.table("products").select(
             "*"
@@ -443,11 +438,18 @@ def product_details(product_id):
 
         product = result.data[0]
 
-        log_product_event(
-            product_id,
-            session["username"],
-            "view"
+        user_agent = request.headers.get("User-Agent", "").lower()
+        is_bot = any(
+            word in user_agent
+            for word in ("bot", "crawl", "spider", "slurp")
         )
+
+        if not is_bot:
+            log_product_event(
+                product_id,
+                session.get("username", "guest"),
+                "view"
+            )
 
         product["logo_url"] = get_public_image_url(
             product["logo_path"]
@@ -471,8 +473,7 @@ def product_details(product_id):
     except Exception as error:
         print("Product page error:", repr(error))
         return "Could not load product. Check the server terminal.", 500
-
-
+    
 # EDIT PRODUCT
 @app.route("/product/<int:product_id>/edit", methods=["GET", "POST"])
 def edit_product(product_id):
@@ -1674,6 +1675,60 @@ def logout():
         "message": "Logged out successfully!"
     })
 
+# =====================================================
+# SEO: GOOGLE VERIFY, ROBOTS, SITEMAP
+# =====================================================
+
+@app.route("/google9bf4f04cdfd17478.html")
+def google_verify():
+    return Response(
+        "google-site-verification: google9bf4f04cdfd17478.html",
+        mimetype="text/html"
+    )
+
+
+@app.route("/robots.txt")
+def robots():
+    txt = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /dashboard\n"
+        "Disallow: /upload\n"
+        "Disallow: /login\n"
+        "Disallow: /admin\n"
+        "Disallow: /download/\n"
+        "Disallow: /api/\n\n"
+        f"Sitemap: {BASE_URL}/sitemap.xml\n"
+    )
+    return Response(txt, mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def sitemap():
+    urls = [
+        f"{BASE_URL}/",
+        f"{BASE_URL}/downloads",
+        f"{BASE_URL}/support"
+    ]
+
+    try:
+        result = supabase.table("products").select("id").execute()
+        urls += [
+            f"{BASE_URL}/product/{item['id']}"
+            for item in (result.data or [])
+        ]
+    except Exception as error:
+        print("Sitemap error:", repr(error))
+
+    body = "".join(f"<url><loc>{url}</loc></url>" for url in urls)
+
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"{body}</urlset>"
+    )
+
+    return Response(xml, mimetype="application/xml")
 
 # FILE TOO LARGE
 @app.errorhandler(413)
