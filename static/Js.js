@@ -1,3 +1,4 @@
+const L = window.I18N || {};
 
 let isLogin = false;
 let isSubmitting = false;
@@ -66,9 +67,9 @@ if (
     function showRegister() {
         isLogin = false;
 
-        title.textContent = "Register";
-        subtitle.textContent = "Create your account to get started.";
-        actionBtn.textContent = "Register";
+        title.textContent = L.register;
+        subtitle.textContent = L.register_sub;
+        actionBtn.textContent = L.register;
 
         nameGroup.style.display = "block";
         emailGroup.style.display = "block";
@@ -80,7 +81,7 @@ if (
         confirmPasswordInput.autocomplete = "new-password";
 
         toggleText.innerHTML =
-            'Already have an account? <span id="toggleAction" tabindex="0" role="button">Login</span>';
+            L.have_account + ' <span id="toggleAction" tabindex="0" role="button">' + L.login + '</span>';
 
         connectToggle();
         animateBox();
@@ -89,9 +90,9 @@ if (
     function showLogin() {
         isLogin = true;
 
-        title.textContent = "Login";
-        subtitle.textContent = "Welcome back! Login to your account.";
-        actionBtn.textContent = "Login";
+        title.textContent = L.login;
+        subtitle.textContent = L.login_sub;
+        actionBtn.textContent = L.login;
 
         nameGroup.style.display = "block";
         emailGroup.style.display = "none";
@@ -101,7 +102,7 @@ if (
         passwordInput.autocomplete = "current-password";
 
         toggleText.innerHTML =
-            'Don\'t have an account? <span id="toggleAction" tabindex="0" role="button">Register</span>';
+            L.no_account + ' <span id="toggleAction" tabindex="0" role="button">' + L.register + '</span>';
 
         connectToggle();
         animateBox();
@@ -116,30 +117,30 @@ if (
         const confirmPassword = confirmPasswordInput.value;
 
         if (!username || !password) {
-            alert("Username and password are required!");
+            alert(L.fill_login);
             return;
         }
 
         if (!isLogin) {
             if (!email || !confirmPassword) {
-                alert("All fields are required!");
+                alert(L.fill_all);
                 return;
             }
 
             if (password !== confirmPassword) {
-                alert("Passwords do not match!");
+                alert(L.pw_mismatch);
                 return;
             }
 
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                alert("Please enter a valid email address!");
+                alert(L.bad_email);
                 return;
             }
         }
 
         isSubmitting = true;
         actionBtn.disabled = true;
-        actionBtn.textContent = "Please wait...";
+        actionBtn.textContent = L.wait;
 
         try {
             const endpoint = isLogin ? "/api/login" : "/api/register";
@@ -166,11 +167,11 @@ if (
             const data = await response.json();
 
             if (!response.ok) {
-                alert(data.message || (isLogin ? "Login failed!" : "Registration failed!"));
+                alert(data.message || (isLogin ? L.login_failed : L.reg_failed));
                 return;
             }
 
-            alert(data.message || (isLogin ? "Login successful!" : "Registration successful!"));
+            alert(data.message || (isLogin ? L.login_ok : L.reg_ok));
 
             if (isLogin) {
                 window.location.href = "/downloads";
@@ -185,11 +186,11 @@ if (
             showLogin();
         } catch (error) {
             console.error("Authentication error:", error);
-            alert("Could not connect to the server. Please try again.");
+            alert(L.connect_err);
         } finally {
             isSubmitting = false;
             actionBtn.disabled = false;
-            actionBtn.textContent = isLogin ? "Login" : "Register";
+            actionBtn.textContent = isLogin ? L.login : L.register;
         }
     });
 

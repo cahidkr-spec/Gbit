@@ -1,7 +1,6 @@
-
 {% extends "base.html" %}
 
-{% block title %}Change Logo | Gbit{% endblock %}
+{% block title %}{{ t('logo_h1') }} | Gbit{% endblock %}
 
 {% block content %}
 
@@ -368,7 +367,7 @@
     </div>
 
     <div class="loading-text">
-        LOADING...
+        {{ t('loading') }}
     </div>
 
 </div>
@@ -380,10 +379,10 @@
 
     <div class="change-logo-header">
 
-        <h1>Change Product Logo</h1>
+        <h1>{{ t('logo_h1') }}</h1>
 
         <p>
-            Update the logo of {{ product.name }}.
+            {{ t('logo_sub').replace('{name}', product.name) }}
         </p>
 
     </div>
@@ -394,11 +393,11 @@
     <div class="change-logo-card">
 
         <h2 class="card-title">
-            Product Logo
+            {{ t('up_logo') }}
         </h2>
 
         <p class="card-description">
-            Upload a new image for your product.
+            {{ t('logo_card_p') }}
         </p>
 
 
@@ -417,7 +416,7 @@
 
             <div class="preview-placeholder" id="previewPlaceholder">
                 <span>▧</span>
-                Select an image to preview
+                {{ t('logo_preview_ph') }}
             </div>
 
         </div>
@@ -428,7 +427,7 @@
         <form method="POST" enctype="multipart/form-data">
 
             <label for="logo" class="form-label">
-                New Logo
+                {{ t('logo_new') }}
             </label>
 
             <div class="file-input-wrapper">
@@ -442,7 +441,7 @@
                 >
 
                 <div class="file-hint">
-                    Supported formats: PNG, JPG, JPEG, WEBP
+                    {{ t('logo_formats') }}
                 </div>
 
             </div>
@@ -453,11 +452,11 @@
             <div class="form-buttons">
 
                 <button type="submit">
-                    Save Logo
+                    {{ t('logo_save') }}
                 </button>
 
                 <a href="{{ url_for('dashboard') }}">
-                    Cancel
+                    {{ t('cancel') }}
                 </a>
 
             </div>
@@ -492,7 +491,7 @@
         }
 
         if (!file.type.startsWith("image/")) {
-            alert("Please select a valid image.");
+            alert({{ t('logo_bad_image')|tojson }});
             this.value = "";
             return;
         }
@@ -506,7 +505,7 @@
             const img = document.createElement("img");
 
             img.src = event.target.result;
-            img.alt = "New product logo preview";
+            img.alt = {{ t('logo_preview_alt')|tojson }};
 
             logoPreview.appendChild(img);
 

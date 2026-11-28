@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Upload Product | Gbit{% endblock %}
+{% block title %}{{ t('nav_upload') }} | Gbit{% endblock %}
 
 {% block content %}
 
@@ -284,8 +284,8 @@
 <div class="upload-container">
 
     <div class="upload-header">
-        <h1>Upload Product</h1>
-        <p>Share your product with the Gbit community.</p>
+        <h1>{{ t('nav_upload') }}</h1>
+        <p>{{ t('up_sub') }}</p>
     </div>
 
     {% if upload_message %}
@@ -305,13 +305,13 @@
 
         <!-- Product name -->
         <div class="upload-group">
-            <label for="product-name">Product Name</label>
+            <label for="product-name">{{ t('prod_name') }}</label>
 
             <input
                 type="text"
                 id="product-name"
                 name="product_name"
-                placeholder="Enter your product name"
+                placeholder="{{ t('up_name_ph') }}"
                 maxlength="100"
                 required
             >
@@ -319,38 +319,34 @@
 
         <!-- Category -->
         <div class="upload-group">
-            <label for="product-category">Category</label>
+            <label for="product-category">{{ t('prod_category') }}</label>
 
             <select
                 id="product-category"
                 name="category"
                 required
             >
-                <option value="">Select a category</option>
-                <option value="Software">Software</option>
-                <option value="Games">Games</option>
-                <option value="Utilities">Utilities</option>
-                <option value="Education">Education</option>
-                <option value="Multimedia">Multimedia</option>
-                <option value="Security">Security</option>
-                <option value="Other">Other</option>
+                <option value="">{{ t('up_select_cat') }}</option>
+                {% for c in ['Software','Games','Utilities','Education','Multimedia','Security','Other'] %}
+                    <option value="{{ c }}">{{ t('cat_' ~ c) }}</option>
+                {% endfor %}
             </select>
         </div>
 
         <!-- ZIP file -->
         <div class="upload-group">
-            <label for="product-file">Product File</label>
+            <label for="product-file">{{ t('up_file') }}</label>
 
             <div
                 class="file-upload-box"
                 onclick="document.getElementById('product-file').click()"
             >
                 <div class="upload-icon">📦</div>
-                <p>Click to select your ZIP file</p>
-                <p class="file-hint">ZIP files only · Maximum 50 MB</p>
+                <p>{{ t('up_zip_click') }}</p>
+                <p class="file-hint">{{ t('up_zip_hint') }}</p>
 
                 <div class="file-name" id="zip-file-name">
-                    No file selected
+                    {{ t('up_no_file') }}
                 </div>
             </div>
 
@@ -366,12 +362,12 @@
 
         <!-- Description -->
         <div class="upload-group">
-            <label for="product-description">Product Description</label>
+            <label for="product-description">{{ t('up_desc') }}</label>
 
             <textarea
                 id="product-description"
                 name="product_description"
-                placeholder="Describe your product..."
+                placeholder="{{ t('up_desc_ph') }}"
                 maxlength="5000"
                 required
             ></textarea>
@@ -379,25 +375,25 @@
 
         <!-- Product logo -->
         <div class="upload-group">
-            <label for="product-image">Product Logo</label>
+            <label for="product-image">{{ t('up_logo') }}</label>
 
             <div
                 class="file-upload-box"
                 onclick="document.getElementById('product-image').click()"
             >
                 <div class="upload-icon">🖼️</div>
-                <p>Click to select your product logo</p>
-                <p class="file-hint">PNG, JPG or WEBP · Maximum 5 MB</p>
+                <p>{{ t('up_logo_click') }}</p>
+                <p class="file-hint">{{ t('up_logo_hint') }}</p>
 
                 <div class="file-name" id="image-file-name">
-                    No image selected
+                    {{ t('up_no_image') }}
                 </div>
 
                 <div class="logo-preview" id="logo-preview">
                     <img
                         id="logo-preview-image"
                         src=""
-                        alt="Product logo preview"
+                        alt="{{ t('up_logo') }}"
                     >
                 </div>
             </div>
@@ -414,20 +410,20 @@
 
         <!-- Product screenshots -->
         <div class="upload-group">
-            <label for="product-screenshots">Product Screenshots</label>
+            <label for="product-screenshots">{{ t('up_shots') }}</label>
 
             <div
                 class="file-upload-box"
                 onclick="document.getElementById('product-screenshots').click()"
             >
                 <div class="upload-icon">📸</div>
-                <p>Click to select product screenshots</p>
+                <p>{{ t('up_shots_click') }}</p>
                 <p class="file-hint">
-                    PNG, JPG or WEBP · Up to 5 images · Maximum 5 MB each
+                    {{ t('up_shots_hint') }}
                 </p>
 
                 <div class="file-name" id="screenshots-file-name">
-                    No screenshots selected
+                    {{ t('up_no_shots') }}
                 </div>
             </div>
 
@@ -457,13 +453,22 @@
                 id="upload-spinner"
             ></span>
 
-            <span id="upload-button-text">Upload Product</span>
+            <span id="upload-button-text">{{ t('nav_upload') }}</span>
         </button>
 
     </form>
 </div>
 
 <script>
+const I = {{ {
+    "no_file": t('up_no_file'), "no_image": t('up_no_image'), "no_shots": t('up_no_shots'),
+    "shots_selected": t('up_shots_selected'), "uploading": t('up_uploading'),
+    "name": t('up_err_name'), "cat": t('up_err_cat'), "zip": t('up_err_zip'), "zip_size": t('up_err_zip_size'),
+    "desc": t('up_err_desc'), "logo": t('up_err_logo'), "logo_type": t('up_err_logo_type'),
+    "logo_size": t('up_err_logo_size'), "shots_max": t('up_err_shots_max'),
+    "shots_type": t('up_err_shots_type'), "file_size": t('up_err_file_size')
+}|tojson }};
+
 const zipInput = document.getElementById("product-file");
 const imageInput = document.getElementById("product-image");
 const screenshotsInput = document.getElementById("product-screenshots");
@@ -490,7 +495,7 @@ const maxImageSize = 5 * 1024 * 1024;
 zipInput.addEventListener("change", function () {
     zipFileName.textContent = this.files.length
         ? this.files[0].name
-        : "No file selected";
+        : I.no_file;
 });
 
 imageInput.addEventListener("change", function () {
@@ -500,7 +505,7 @@ imageInput.addEventListener("change", function () {
     }
 
     if (!this.files.length) {
-        imageFileName.textContent = "No image selected";
+        imageFileName.textContent = I.no_image;
         logoPreview.style.display = "none";
         logoPreviewImage.removeAttribute("src");
         return;
@@ -523,12 +528,12 @@ screenshotsInput.addEventListener("change", function () {
     const files = Array.from(this.files);
 
     if (files.length === 0) {
-        screenshotsFileName.textContent = "No screenshots selected";
+        screenshotsFileName.textContent = I.no_shots;
         return;
     }
 
     screenshotsFileName.textContent =
-        files.length + " screenshot(s) selected";
+        I.shots_selected.replace("{n}", files.length);
 
     files.forEach(function (file) {
         const item = document.createElement("div");
@@ -552,19 +557,19 @@ function validateUploadForm() {
     const description = productDescription.value.trim();
 
     if (!name) {
-        alert("Please enter a product name.");
+        alert(I.name);
         productName.focus();
         return false;
     }
 
     if (!categoryInput.value) {
-        alert("Please select a category.");
+        alert(I.cat);
         categoryInput.focus();
         return false;
     }
 
     if (!zipInput.files.length) {
-        alert("Please select a ZIP file.");
+        alert(I.zip);
         zipInput.click();
         return false;
     }
@@ -575,25 +580,25 @@ function validateUploadForm() {
         .toLowerCase();
 
     if (zipExtension !== ".zip") {
-        alert("Please select a ZIP file.");
+        alert(I.zip);
         zipInput.value = "";
-        zipFileName.textContent = "No file selected";
+        zipFileName.textContent = I.no_file;
         return false;
     }
 
     if (zipFile.size > 50 * 1024 * 1024) {
-        alert("The ZIP file must not exceed 50 MB.");
+        alert(I.zip_size);
         return false;
     }
 
     if (!description) {
-        alert("Please enter a product description.");
+        alert(I.desc);
         productDescription.focus();
         return false;
     }
 
     if (!imageInput.files.length) {
-        alert("Please select a product logo.");
+        alert(I.logo);
         imageInput.click();
         return false;
     }
@@ -604,19 +609,19 @@ function validateUploadForm() {
         .toLowerCase();
 
     if (!allowedExtensions.includes(logoExtension)) {
-        alert("Logo must be PNG, JPG, JPEG or WEBP.");
+        alert(I.logo_type);
         return false;
     }
 
     if (logoFile.size > maxImageSize) {
-        alert("The logo must not exceed 5 MB.");
+        alert(I.logo_size);
         return false;
     }
 
     const screenshots = Array.from(screenshotsInput.files);
 
     if (screenshots.length > 5) {
-        alert("You can select a maximum of 5 screenshots.");
+        alert(I.shots_max);
         return false;
     }
 
@@ -626,12 +631,12 @@ function validateUploadForm() {
             .toLowerCase();
 
         if (!allowedExtensions.includes(extension)) {
-            alert("Screenshots must be PNG, JPG, JPEG or WEBP.");
+            alert(I.shots_type);
             return false;
         }
 
         if (file.size > maxImageSize) {
-            alert(file.name + " exceeds the 5 MB limit.");
+            alert(I.file_size.replace("{name}", file.name));
             return false;
         }
     }
@@ -639,7 +644,7 @@ function validateUploadForm() {
     uploadButton.disabled = true;
     uploadButton.classList.add("loading");
     uploadSpinner.style.display = "block";
-    uploadButtonText.textContent = "Uploading...";
+    uploadButtonText.textContent = I.uploading;
 
     return true;
 }

@@ -419,7 +419,7 @@
 <main class="product-page">
 
     <a class="product-back" href="{{ url_for('downloads') }}">
-        &larr; Back to Downloads
+        &larr; {{ t('prod_back') }}
     </a>
 
     <section class="product-hero">
@@ -435,85 +435,84 @@
 
         <div class="product-hero-info">
             <span class="product-category">
-                {{ product.category|default('Other', true) }}
+                {{ t('cat_' ~ product.category) if product.category else t('cat_Other') }}
             </span>
 
             <h1>{{ product.name }}</h1>
 
-            <p class="product-description">{{ product.description|default('No description available.', true) }}</p>
+            <p class="product-description">{{ product.description|default(t('dl_no_desc'), true) }}</p>
         </div>
     </section>
 
     <section class="product-download">
         <div class="download-info">
-            <h2>Download {{ product.name }}</h2>
+            <h2>{{ t('prod_download_title').replace('{name}', product.name) }}</h2>
             <p>
-                Download the product file and follow the installation
-                instructions included with the software.
+                {{ t('prod_download_p') }}
             </p>
         </div>
 
         <a class="download-button"
            href="{{ url_for('download_product', product_id=product.id) }}">
-            Download
+            {{ t('prod_download') }}
         </a>
     </section>
 
     <section class="product-section">
-        <h2>About</h2>
+        <h2>{{ t('prod_about') }}</h2>
         <div class="product-about">
-            {{ product.description|default('No additional information available.', true) }}
+            {{ product.description|default(t('prod_no_info'), true) }}
         </div>
     </section>
 
     <section class="product-section">
-        <h2>Product Information</h2>
+        <h2>{{ t('prod_info') }}</h2>
 
         <div class="product-details-grid">
             <div class="product-detail">
-                <span class="product-detail-label">Product Name</span>
+                <span class="product-detail-label">{{ t('prod_name') }}</span>
                 <span class="product-detail-value">{{ product.name }}</span>
             </div>
 
             <div class="product-detail">
-                <span class="product-detail-label">Version</span>
+                <span class="product-detail-label">{{ t('dl_version') }}</span>
                 <span class="product-detail-value">
                     {{ product.version|default('1.0.0', true) }}
                 </span>
             </div>
 
             <div class="product-detail">
-                <span class="product-detail-label">Category</span>
+                <span class="product-detail-label">{{ t('prod_category') }}</span>
                 <span class="product-detail-value">
-                    {{ product.category|default('Other', true) }}
+                    {{ t('cat_' ~ product.category) if product.category else t('cat_Other') }}
                 </span>
             </div>
 
             <div class="product-detail">
-                <span class="product-detail-label">File Size</span>
+                <span class="product-detail-label">{{ t('prod_file_size') }}</span>
                 <span class="product-detail-value">
                     {% if product.file_size_mb is defined and product.file_size_mb %}
                         {{ product.file_size_mb }} MB
                     {% else %}
-                        Not available
+                        {{ t('prod_na') }}
                     {% endif %}
                 </span>
             </div>
 
             <div class="product-detail">
-                <span class="product-detail-label">Uploaded By</span>
+                <span class="product-detail-label">{{ t('prod_uploaded_by') }}</span>
                 <span class="product-detail-value">
-                    {{ product.uploaded_by|default('Unknown', true) }}
+                    {{ product.uploaded_by|default(t('prod_unknown'), true) }}
                 </span>
             </div>
 
             <div class="product-detail">
-                <span class="product-detail-label">Upload Date</span>
+                <span class="product-detail-label">{{ t('prod_upload_date') }}</span>
                 <span class="product-detail-value">
                     {% if product.created_at %}
                         {{ product.created_at }}
                     {% else %}
-                        Not available
+                        {{ t('prod_na') }}
                     {% endif %}
                 </span>
             </div>
@@ -521,7 +520,7 @@
     </section>
 
     <section class="product-section">
-        <h2>Screenshots</h2>
+        <h2>{{ t('prod_screenshots') }}</h2>
 
         {% if product.screenshot_urls %}
             <div class="product-screenshots">
@@ -536,44 +535,44 @@
             </div>
         {% else %}
             <p class="no-screenshots">
-                No screenshots available for this product.
+                {{ t('prod_no_screens') }}
             </p>
         {% endif %}
     </section>
 
     <!-- Community reactions and comments -->
     <section class="product-interactions" id="product-interactions">
-        <h2>Community</h2>
+        <h2>{{ t('prod_community') }}</h2>
 
         <div class="reaction-buttons">
             <button type="button" class="reaction-button" id="like-button">
-                👍 Like (<span id="like-count">0</span>)
+                👍 {{ t('prod_like') }} (<span id="like-count">0</span>)
             </button>
 
             <button type="button" class="reaction-button" id="dislike-button">
-                👎 Dislike (<span id="dislike-count">0</span>)
+                👎 {{ t('prod_dislike') }} (<span id="dislike-count">0</span>)
             </button>
         </div>
 
         <p class="interaction-message" id="reaction-message"
            role="status" aria-live="polite"></p>
 
-        <h2>Comments</h2>
+        <h2>{{ t('prod_comments') }}</h2>
 
         <form class="comment-form" id="comment-form">
-            <label for="comment-input">Write a comment</label>
+            <label for="comment-input">{{ t('prod_write_comment') }}</label>
 
             <textarea
                 class="comment-input"
                 id="comment-input"
                 name="comment"
                 maxlength="1000"
-                placeholder="Write your opinion about this product..."
+                placeholder="{{ t('prod_comment_ph') }}"
                 required
             ></textarea>
 
             <button type="submit" class="comment-submit" id="comment-submit">
-                Post Comment
+                {{ t('prod_post') }}
             </button>
         </form>
 
@@ -581,7 +580,7 @@
            role="status" aria-live="polite"></p>
 
         <div class="comment-list" id="comment-list">
-            <p class="comments-empty">Loading comments...</p>
+            <p class="comments-empty">{{ t('prod_loading_comments') }}</p>
         </div>
     </section>
 
@@ -589,6 +588,17 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+    const I = {{ {
+        "generic_err": t('prod_generic_err'),
+        "user": t('prod_user'),
+        "no_comments": t('prod_no_comments'),
+        "load_err": t('prod_load_err'),
+        "reaction_updated": t('prod_reaction_updated'),
+        "write_first": t('prod_write_first'),
+        "comment_long": t('prod_comment_long'),
+        "posted": t('prod_posted')
+    }|tojson }};
+
     const productId = {{ product.id | tojson }};
     const apiUrl = `/api/products/${productId}`;
 
@@ -624,7 +634,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!response.ok) {
             throw new Error(
-                data.error || data.message || "Something went wrong."
+                data.error || data.message || I.generic_err
             );
         }
 
@@ -652,7 +662,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!Array.isArray(comments) || comments.length === 0) {
             const empty = document.createElement("p");
             empty.className = "comments-empty";
-            empty.textContent = "No comments yet. Be the first!";
+            empty.textContent = I.no_comments;
             commentList.appendChild(empty);
             return;
         }
@@ -666,7 +676,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const username = document.createElement("span");
             username.className = "comment-username";
-            username.textContent = comment.username || "User";
+            username.textContent = comment.username || I.user;
 
             const date = document.createElement("span");
             date.className = "comment-date";
@@ -676,7 +686,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 date.textContent = Number.isNaN(parsedDate.getTime())
                     ? ""
-                    : parsedDate.toLocaleString();
+                    : parsedDate.toLocaleString(document.documentElement.lang);
             }
 
             const text = document.createElement("p");
@@ -705,7 +715,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const message = document.createElement("p");
             message.className = "comments-empty";
-            message.textContent = "Could not load comments: " + error.message;
+            message.textContent = I.load_err + error.message;
 
             commentList.appendChild(message);
         }
@@ -731,7 +741,7 @@ document.addEventListener("DOMContentLoaded", function () {
             dislikeCount.textContent = data.dislikes ?? 0;
 
             updateReactionButtons();
-            reactionMessage.textContent = "Reaction updated.";
+            reactionMessage.textContent = I.reaction_updated;
         } catch (error) {
             reactionMessage.textContent = error.message;
             await loadInteractions();
@@ -756,13 +766,12 @@ document.addEventListener("DOMContentLoaded", function () {
         const comment = commentInput.value.trim();
 
         if (!comment) {
-            commentMessage.textContent = "Please write a comment.";
+            commentMessage.textContent = I.write_first;
             return;
         }
 
         if (comment.length > 1000) {
-            commentMessage.textContent =
-                "Your comment cannot exceed 1000 characters.";
+            commentMessage.textContent = I.comment_long;
             return;
         }
 
@@ -776,7 +785,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
             commentInput.value = "";
-            commentMessage.textContent = "Comment posted successfully.";
+            commentMessage.textContent = I.posted;
 
             await loadInteractions();
         } catch (error) {

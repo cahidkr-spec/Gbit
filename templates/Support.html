@@ -1,7 +1,6 @@
-
 {% extends "base.html" %}
 
-{% block title %}Support | Gbit{% endblock %}
+{% block title %}{{ t('nav_support') }} | Gbit{% endblock %}
 
 {% block head %}
 <style>
@@ -453,7 +452,7 @@
     </div>
 
     <div class="loading-text">
-        LOADING...
+        {{ t('loading') }}
     </div>
 
 </div>
@@ -465,10 +464,10 @@
 
     <div class="support-header">
 
-        <h1>Support</h1>
+        <h1>{{ t('nav_support') }}</h1>
 
         <p>
-            Need help? Find answers or send us a message.
+            {{ t('sup_sub') }}
         </p>
 
     </div>
@@ -485,8 +484,8 @@
                 <div class="section-icon">📖</div>
 
                 <div>
-                    <h2>How to use this website</h2>
-                    <p>Follow these simple steps to get started.</p>
+                    <h2>{{ t('sup_how') }}</h2>
+                    <p>{{ t('sup_how_p') }}</p>
                 </div>
 
             </div>
@@ -494,25 +493,11 @@
 
             <ol class="steps">
 
-                <li>
-                    First, click on the <b>Login</b> button and enter your username and password.
-                </li>
-
-                <li>
-                    After login, go to the <b>Home</b> page to see all available products.
-                </li>
-
-                <li>
-                    Each product card shows details like name, type, and description.
-                </li>
-
-                <li>
-                    Go to the <b>Downloads</b> page to download applications or games.
-                </li>
-
-                <li>
-                    Click the <b>Download</b> button next to any item to start downloading.
-                </li>
+                <li>{{ t('sup_s1')|safe }}</li>
+                <li>{{ t('sup_s2')|safe }}</li>
+                <li>{{ t('sup_s3')|safe }}</li>
+                <li>{{ t('sup_s4')|safe }}</li>
+                <li>{{ t('sup_s5')|safe }}</li>
 
             </ol>
 
@@ -524,9 +509,8 @@
                 <div class="note-icon">💡</div>
 
                 <p>
-                    <b>Having a problem?</b><br>
-                    Try refreshing the page first. If the problem continues,
-                    send us a message using the contact form below.
+                    <b>{{ t('sup_note_title') }}</b><br>
+                    {{ t('sup_note') }}
                 </p>
 
             </div>
@@ -543,8 +527,8 @@
                 <div class="section-icon">✉️</div>
 
                 <div>
-                    <h2>Contact Support</h2>
-                    <p>Send us your question or report a problem.</p>
+                    <h2>{{ t('sup_contact') }}</h2>
+                    <p>{{ t('sup_contact_p') }}</p>
                 </div>
 
             </div>
@@ -561,14 +545,14 @@
                 <div class="form-group">
 
                     <label for="name">
-                        Your Name
+                        {{ t('sup_name') }}
                     </label>
 
                     <input
                         type="text"
                         id="name"
                         name="name"
-                        placeholder="Enter your name"
+                        placeholder="{{ t('auth_name_ph') }}"
                         autocomplete="name"
                         required
                     >
@@ -581,14 +565,14 @@
                 <div class="form-group">
 
                     <label for="email">
-                        Your Email
+                        {{ t('sup_email') }}
                     </label>
 
                     <input
                         type="email"
                         id="email"
                         name="email"
-                        placeholder="Enter your email address"
+                        placeholder="{{ t('sup_email_ph') }}"
                         autocomplete="email"
                         required
                     >
@@ -601,37 +585,37 @@
                 <div class="form-group">
 
                     <label for="subject">
-                        Subject
+                        {{ t('sup_subject') }}
                     </label>
 
                     <select id="subject" name="subject" required>
 
                         <option value="" selected disabled>
-                            Select a subject
+                            {{ t('sup_select_subject') }}
                         </option>
 
                         <option value="Technical Support">
-                            Technical Support
+                            {{ t('sup_sub_tech') }}
                         </option>
 
                         <option value="Download Problem">
-                            Download Problem
+                            {{ t('sup_sub_download') }}
                         </option>
 
                         <option value="Bug Report">
-                            Bug Report
+                            {{ t('sup_sub_bug') }}
                         </option>
 
                         <option value="Account Issue">
-                            Account Issue
+                            {{ t('sup_sub_account') }}
                         </option>
 
                         <option value="Feature Request">
-                            Feature Request
+                            {{ t('sup_sub_feature') }}
                         </option>
 
                         <option value="Other">
-                            Other
+                            {{ t('cat_Other') }}
                         </option>
 
                     </select>
@@ -644,13 +628,13 @@
                 <div class="form-group">
 
                     <label for="message">
-                        Your Message
+                        {{ t('sup_message') }}
                     </label>
 
                     <textarea
                         id="message"
                         name="message"
-                        placeholder="Describe your problem or question..."
+                        placeholder="{{ t('sup_message_ph') }}"
                         rows="6"
                         required
                     ></textarea>
@@ -661,7 +645,7 @@
                 <!-- BUTTON -->
 
                 <button type="submit">
-                    Send Message →
+                    {{ t('sup_send') }}
                 </button>
 
             </form>

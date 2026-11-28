@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Login / Register | Gbit{% endblock %}
+{% block title %}{{ t('auth_title') }}{% endblock %}
 
 {% block head %}
 <style>
@@ -9,18 +9,34 @@
     }
 
     body {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
+        margin: 0;
         background: #111;
         color: #eee;
-        overflow-x: hidden;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .auth-wrap {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+    }
+
+    .auth-box {
+        width: 100%;
+        max-width: 420px;
+        background: #1b1b1b;
+        border: 1px solid #303030;
+        border-radius: 14px;
+        padding: 32px 28px;
+        animation: appear 0.4s ease;
     }
 
     @keyframes appear {
         from {
             opacity: 0;
-            transform: translateY(12px);
+            transform: translateY(10px);
         }
         to {
             opacity: 1;
@@ -28,340 +44,208 @@
         }
     }
 
-    @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
-    }
-
-    /* PAGE */
-
-    .login-main {
-        flex: 1;
-        width: 100%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 55px 18px;
-    }
-
-    /* CARD */
-
-    .box {
-        width: 100%;
-        max-width: 430px;
-        padding: 32px 28px;
-        background: #1b1b1b;
-        border: 1px solid #303030;
-        border-radius: 11px;
-        animation: appear 0.7s ease both;
-        transition: border-color 0.2s, transform 0.2s;
-    }
-
-    .box:hover {
-        border-color: #484848;
-        transform: translateY(-2px);
-    }
-
-    /* BRAND */
-
-    .brand {
-        text-align: center;
-        margin-bottom: 28px;
-        animation: fadeIn 0.7s ease 0.2s both;
-    }
-
-    .brand .logo {
-        display: inline-block;
-        color: #fff;
-        font-size: 30px;
-        font-weight: 800;
-        letter-spacing: 7px;
-    }
-
-    .brand p {
-        color: #777;
-        font-size: 12px;
-        margin-top: 8px;
-    }
-
-    /* HEADINGS */
-
-    .box h2 {
-        text-align: center;
+    .auth-box h2 {
+        margin: 0 0 6px;
         color: #fff;
         font-size: 24px;
         font-weight: 700;
-        letter-spacing: -1px;
-        margin: 0 0 8px;
+        letter-spacing: -0.5px;
     }
 
-    .subtitle {
-        text-align: center;
+    .auth-box .subtitle {
+        margin: 0 0 24px;
         color: #999;
         font-size: 13px;
-        margin: 0 0 26px;
-        line-height: 1.8;
     }
 
-    /* FORM */
-
-    .input-group {
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-        margin-bottom: 19px;
+    .form-group {
+        margin-bottom: 16px;
     }
 
-    .input-group label {
+    .form-group label {
         display: block;
-        color: #ddd;
-        font-size: 13px;
+        margin-bottom: 6px;
+        color: #bbb;
+        font-size: 12px;
         font-weight: 600;
     }
 
-    .box input {
-        display: block;
+    .form-group input {
         width: 100%;
-        padding: 13px;
-        background: #222;
-        border: 1px solid #393939;
-        border-radius: 7px;
+        padding: 12px 14px;
+        background: #151515;
+        border: 1px solid #353535;
+        border-radius: 8px;
         color: #eee;
         font-size: 13px;
-        font-family: inherit;
         outline: none;
         transition: 0.2s;
     }
 
-    .box input::placeholder {
-        color: #777;
+    .form-group input:hover {
+        border-color: #555;
     }
 
-    .box input:hover {
-        border-color: #666;
-        background: #252525;
-    }
-
-    .box input:focus {
+    .form-group input:focus {
         border-color: #888;
-        background: #252525;
+        background: #1a1a1a;
     }
 
-    /* BUTTON */
+    .form-group input::placeholder {
+        color: #666;
+    }
 
-    .btn {
-        display: block;
+    .auth-btn {
         width: 100%;
-        padding: 13px 22px;
+        padding: 12px 16px;
         margin-top: 8px;
         background: #eee;
         color: #111;
-        border: 1px solid #eee;
-        border-radius: 6px;
-        font-size: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
         font-weight: 600;
-        font-family: inherit;
         cursor: pointer;
         transition: 0.2s;
     }
 
-    .btn:hover {
+    .auth-btn:hover {
         background: #ccc;
-        border-color: #ccc;
-        transform: translateY(-2px);
     }
 
-    .btn:active {
-        transform: translateY(0);
+    .auth-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
 
-    /* TOGGLE */
-
-    .toggle {
+    .toggle-text {
+        margin-top: 20px;
         text-align: center;
-        margin-top: 23px;
-        color: #999;
-        font-size: 12px;
-        line-height: 1.8;
+        color: #888;
+        font-size: 13px;
     }
 
-    .toggle span {
+    .toggle-text span {
         color: #eee;
-        font-weight: bold;
+        font-weight: 600;
         cursor: pointer;
         text-decoration: underline;
         text-underline-offset: 3px;
-        transition: color 0.2s;
     }
 
-    .toggle span:hover {
-        color: #999;
+    .toggle-text span:hover {
+        color: #fff;
     }
 
-    /* FOOTER */
-
-    .footer-text {
+    .auth-footer {
+        margin-top: 30px;
         text-align: center;
-        margin-top: 24px;
-        padding-top: 18px;
-        border-top: 1px solid #303030;
-        color: #555;
+        color: #666;
         font-size: 11px;
     }
 
-    .login-main button:focus-visible,
-    .login-main input:focus-visible,
-    .toggle span:focus-visible {
-        outline: 2px solid #888;
-        outline-offset: 4px;
-    }
-
-    /* RESPONSIVE */
-
-    @media (max-width: 768px) {
-        .login-main {
-            padding: 38px 15px;
-        }
-
-        .box {
-            max-width: 400px;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .login-main {
-            padding: 28px 15px;
-        }
-
-        .box {
-            padding: 24px 20px;
-        }
-
-        .brand {
-            margin-bottom: 24px;
-        }
-
-        .brand .logo {
-            font-size: 26px;
-        }
-
-        .box h2 {
-            font-size: 22px;
-        }
-
-        .subtitle {
-            margin-bottom: 22px;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-            animation: none !important;
-            transition: none !important;
-            scroll-behavior: auto !important;
-        }
+    .auth-tagline {
+        text-align: center;
+        color: #777;
+        font-size: 12px;
+        margin-bottom: 20px;
     }
 </style>
 {% endblock %}
 
 {% block content %}
 
-<main class="login-main">
-    <div class="box" id="loginBox">
+<div class="auth-wrap">
 
-        <div class="brand">
-            <div class="logo">GBIT</div>
-            <p>Your software world starts here.</p>
-        </div>
+    <div class="auth-box" id="loginBox">
 
-        <h2 id="title">Register</h2>
+        <p class="auth-tagline">{{ t('auth_tagline') }}</p>
 
-        <p class="subtitle" id="subtitle">
-            Create your account to get started.
-        </p>
+        <h2 id="title">{{ t('auth_register') }}</h2>
+        <p class="subtitle" id="subtitle">{{ t('auth_register_sub') }}</p>
 
-        <div class="input-group" id="nameGroup">
-            <label for="name">Username</label>
+        <div class="form-group" id="nameGroup">
+            <label for="name">{{ t('auth_username') }}</label>
             <input
                 type="text"
                 id="name"
-                placeholder="Enter your name"
-                autocomplete="name"
+                placeholder="{{ t('auth_name_ph') }}"
+                autocomplete="username"
             >
         </div>
 
-        <div class="input-group" id="emailGroup">
-            <label for="email">Email Address</label>
+        <div class="form-group" id="emailGroup">
+            <label for="email">{{ t('auth_email') }}</label>
             <input
                 type="email"
                 id="email"
-                placeholder="Enter your email"
+                placeholder="{{ t('auth_email_ph') }}"
                 autocomplete="email"
             >
         </div>
 
-        <div class="input-group">
-            <label for="password">Password</label>
+        <div class="form-group">
+            <label for="password">{{ t('auth_password') }}</label>
             <input
                 type="password"
                 id="password"
-                placeholder="Enter your password"
+                placeholder="{{ t('auth_password_ph') }}"
                 autocomplete="new-password"
             >
         </div>
 
-        <div class="input-group" id="confirmGroup">
-            <label for="confirmPassword">Confirm Password</label>
+        <div class="form-group" id="confirmGroup">
+            <label for="confirmPassword">{{ t('auth_confirm') }}</label>
             <input
                 type="password"
                 id="confirmPassword"
-                placeholder="Enter your password again"
+                placeholder="{{ t('auth_confirm_ph') }}"
                 autocomplete="new-password"
             >
         </div>
 
-        <button class="btn" id="actionBtn" type="button">
-            Register
+        <button class="auth-btn" id="actionBtn" type="button">
+            {{ t('auth_register') }}
         </button>
 
-        <div class="toggle" id="toggleText">
-            Already have an account?
-            <span id="toggleAction" tabindex="0" role="button">Login</span>
-        </div>
+        <p class="toggle-text" id="toggleText">
+            {{ t('auth_have_account') }}
+            <span id="toggleAction" tabindex="0" role="button">{{ t('nav_login') }}</span>
+        </p>
 
-        <div class="footer-text">
-            © 2026 Gbit. All rights reserved.
+        <div class="auth-footer">
+            &copy; 2026 Gbit. {{ t('rights') }}
         </div>
 
     </div>
-</main>
+
+</div>
 
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='Js.js') }}"></script>
 
 <script>
-    const loginBox = document.getElementById("loginBox");
-    const toggleAction = document.getElementById("toggleAction");
-
-    if (toggleAction && loginBox) {
-        function animateLoginBox() {
-            loginBox.style.animation = "none";
-            void loginBox.offsetWidth;
-            loginBox.style.animation = "appear 0.4s ease";
-        }
-
-        toggleAction.addEventListener("click", animateLoginBox);
-
-        toggleAction.addEventListener("keydown", function(event) {
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                animateLoginBox();
-            }
-        });
-    }
+    window.I18N = {{ {
+        "register": t('auth_register'),
+        "register_sub": t('auth_register_sub'),
+        "login": t('nav_login'),
+        "login_sub": t('auth_login_sub'),
+        "have_account": t('auth_have_account'),
+        "no_account": t('auth_no_account'),
+        "fill_login": t('msg_login_fields'),
+        "fill_all": t('msg_fill_all'),
+        "pw_mismatch": t('js_pw_mismatch'),
+        "bad_email": t('js_bad_email'),
+        "wait": t('js_wait'),
+        "login_failed": t('js_login_failed'),
+        "reg_failed": t('js_reg_failed'),
+        "login_ok": t('msg_login_ok'),
+        "reg_ok": t('msg_reg_ok'),
+        "connect_err": t('js_connect_err')
+    }|tojson }};
 </script>
+
+<script src="{{ url_for('static', filename='Js.js') }}"></script>
+
 {% endblock %}

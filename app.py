@@ -21,6 +21,9 @@ from flask import (
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urlparse
+from flask import make_response
+from translations import TRANSLATIONS, LANGUAGES, DEFAULT_LANG
 
 load_dotenv()
 
@@ -71,34 +74,35 @@ MAX_SCREENSHOTS = 5
 MAX_COMMENT_LENGTH = 1000
 BASE_URL = "https://gbit-1.onrender.com"
 
+
 def get_public_image_url(path):
     return supabase.storage.from_(LOGO_BUCKET).get_public_url(path)
 
 
 def validate_image(image_file, max_size=MAX_IMAGE_SIZE):
     if not image_file or not image_file.filename:
-        return None, "Image file is missing."
+        return None, tr("s_img_missing")
 
     safe_name = secure_filename(image_file.filename)
     extension = os.path.splitext(safe_name)[1].lower()
 
     if extension not in ALLOWED_IMAGES:
-        return None, "Images must be PNG, JPG or WEBP."
+        return None, tr("s_img_type")
 
     image_file.stream.seek(0, 2)
     size = image_file.stream.tell()
     image_file.stream.seek(0)
 
     if size == 0:
-        return None, "An image file is empty."
+        return None, tr("s_img_empty")
 
     if size > max_size:
-        return None, "Each image cannot exceed 5 MB."
+        return None, tr("s_img_big")
 
     try:
         with Image.open(image_file.stream) as image:
             if image.format not in ("PNG", "JPEG", "WEBP"):
-                return None, "Unsupported image format."
+                return None, tr("s_img_format")
 
             image.verify()
 
@@ -106,7 +110,7 @@ def validate_image(image_file, max_size=MAX_IMAGE_SIZE):
 
     except Exception:
         image_file.stream.seek(0)
-        return None, "The selected file is not a valid image."
+        return None, tr("s_img_invalid")
 
     return {
         "extension": extension,
@@ -139,7 +143,7 @@ def login_required_json():
     if "username" not in session:
         return jsonify({
             "success": False,
-            "message": "Please log in first."
+            "message": tr("msg_login_first")
         }), 401
 
     return None
@@ -151,7 +155,7 @@ def login_required_json():
 
 def get_user_record(username):
     result = supabase.table("users").select(
-        "username, is_admin, is_banned"
+        "username, is_admin, is_banned, language, display_name, bio, avatar_path"
     ).eq("username", username).limit(1).execute()
 
     return result.data[0] if result.data else None
@@ -181,8 +185,8 @@ def check_session_user():
             return jsonify({
                 "success": False,
                 "message": (
-                    "Your account has been banned."
-                    if banned else "Please log in first."
+                    tr("msg_banned")
+                    if banned else tr("msg_login_first")
                 )
             }), 403
 
@@ -203,6 +207,78 @@ def admin_required_json():
 
     return None
 
+
+# =====================================================
+# LANGUAGE / i18n
+# =====================================================
+
+def get_lang():
+    user = getattr(g, "user", None)
+
+    if user and user.get("language") in LANGUAGES:
+        return user["language"]
+
+    cookie_lang = request.cookies.get("lang")
+    if cookie_lang in LANGUAGES:
+        return cookie_lang
+
+    return request.accept_languages.best_match(list(LANGUAGES)) or DEFAULT_LANG
+
+
+def tr(key):
+    lang = get_lang()
+    return (
+        TRANSLATIONS.get(lang, {}).get(key)
+        or TRANSLATIONS[DEFAULT_LANG].get(key, key)
+    )
+
+
+@app.context_processor
+def inject_i18n():
+    user = getattr(g, "user", None)
+
+    avatar_url = None
+    if user and user.get("avatar_path"):
+        avatar_url = get_public_image_url(user["avatar_path"])
+
+    return {
+        "t": tr,
+        "current_lang": get_lang(),
+        "languages": LANGUAGES,
+        "me": user,
+        "avatar_url": avatar_url
+    }
+
+
+@app.route("/set-language/<lang>")
+def set_language(lang):
+    if lang not in LANGUAGES:
+        abort(404)
+
+    user = getattr(g, "user", None)
+
+    if user:
+        try:
+            supabase.table("users").update({
+                "language": lang
+            }).eq("username", user["username"]).execute()
+        except Exception as error:
+            print("Set language error:", repr(error))
+
+    # Open redirect qarşısı: yalnız öz saytına qaytar
+    next_url = request.referrer
+    if not next_url or urlparse(next_url).netloc != request.host:
+        next_url = url_for("home")
+
+    response = redirect(next_url)
+    response.set_cookie(
+        "lang", lang,
+        max_age=60 * 60 * 24 * 365,
+        samesite="Lax"
+    )
+    return response
+
+
 # GOOGLE SEARCH CONSOLE VERIFICATION
 @app.route("/google9bf4f04cdfd17478.html")
 def google_verification():
@@ -210,6 +286,7 @@ def google_verification():
         app.root_path,
         "google9bf4f04cdfd17478.html"
     )
+
 
 # HOME
 @app.route("/")
@@ -481,7 +558,8 @@ def product_details(product_id):
     except Exception as error:
         print("Product page error:", repr(error))
         return "Could not load product. Check the server terminal.", 500
-    
+
+
 # EDIT PRODUCT
 @app.route("/product/<int:product_id>/edit", methods=["GET", "POST"])
 def edit_product(product_id):
@@ -512,28 +590,28 @@ def edit_product(product_id):
                 return render_template(
                     "EditProduct.html",
                     product=product,
-                    error="Please fill in all fields."
+                    error=tr("s_edit_fill")
                 )
 
             if len(name) > 100:
                 return render_template(
                     "EditProduct.html",
                     product=product,
-                    error="Product name cannot exceed 100 characters."
+                    error=tr("s_name_long")
                 )
 
             if len(description) > 5000:
                 return render_template(
                     "EditProduct.html",
                     product=product,
-                    error="Description cannot exceed 5000 characters."
+                    error=tr("s_desc_long")
                 )
 
             if category not in ALLOWED_CATEGORIES:
                 return render_template(
                     "EditProduct.html",
                     product=product,
-                    error="Invalid category."
+                    error=tr("s_edit_cat")
                 )
 
             supabase.table("products").update({
@@ -683,7 +761,7 @@ def change_product_zip(product_id):
                 return render_template(
                     "ChangeZip.html",
                     product=product,
-                    error="Please select a ZIP file."
+                    error=tr("s_zip_select")
                 )
 
             safe_zip_name = secure_filename(zip_file.filename)
@@ -692,7 +770,7 @@ def change_product_zip(product_id):
                 return render_template(
                     "ChangeZip.html",
                     product=product,
-                    error="Only ZIP files are allowed."
+                    error=tr("s_zip_only")
                 )
 
             zip_file.stream.seek(0, 2)
@@ -703,14 +781,14 @@ def change_product_zip(product_id):
                 return render_template(
                     "ChangeZip.html",
                     product=product,
-                    error="The ZIP file is empty."
+                    error=tr("s_zip_empty")
                 )
 
             if zip_size > MAX_ZIP_SIZE:
                 return render_template(
                     "ChangeZip.html",
                     product=product,
-                    error="The ZIP file cannot exceed 50 MB."
+                    error=tr("s_zip_big")
                 )
 
             try:
@@ -718,13 +796,13 @@ def change_product_zip(product_id):
                     return render_template(
                         "ChangeZip.html",
                         product=product,
-                        error="The selected file is not a valid ZIP archive."
+                        error=tr("s_zip_invalid")
                     )
             except Exception:
                 return render_template(
                     "ChangeZip.html",
                     product=product,
-                    error="Could not read the ZIP file."
+                    error=tr("s_zip_read")
                 )
 
             zip_file.stream.seek(0)
@@ -890,7 +968,7 @@ def upload():
 
     def show_message(message, success=False):
         return render_template(
-            "upload.html",
+            "Upload.html",
             upload_message=message,
             upload_success=success
         )
@@ -919,50 +997,44 @@ def upload():
     ]
 
     if not product_name or not description or not category:
-        return show_message("Please fill in all required fields.")
+        return show_message(tr("s_fill"))
 
     if len(product_name) > 100:
-        return show_message(
-            "Product name cannot exceed 100 characters."
-        )
+        return show_message(tr("s_name_long"))
 
     if len(description) > 5000:
-        return show_message(
-            "Description cannot exceed 5000 characters."
-        )
+        return show_message(tr("s_desc_long"))
 
     if category not in ALLOWED_CATEGORIES:
-        return show_message("Please select a valid category.")
+        return show_message(tr("s_cat"))
 
     if len(screenshot_files) > MAX_SCREENSHOTS:
-        return show_message("You can upload up to 5 screenshots.")
+        return show_message(tr("s_shots_max"))
 
     # Validate ZIP
     if not zip_file or not zip_file.filename:
-        return show_message("Please select a ZIP file.")
+        return show_message(tr("s_zip_select"))
 
     safe_zip_name = secure_filename(zip_file.filename)
 
     if not safe_zip_name.lower().endswith(".zip"):
-        return show_message("Only ZIP files are allowed.")
+        return show_message(tr("s_zip_only"))
 
     zip_file.stream.seek(0, 2)
     zip_size = zip_file.stream.tell()
     zip_file.stream.seek(0)
 
     if zip_size == 0:
-        return show_message("The ZIP file is empty.")
+        return show_message(tr("s_zip_empty"))
 
     if zip_size > MAX_ZIP_SIZE:
-        return show_message("The ZIP file cannot exceed 50 MB.")
+        return show_message(tr("s_zip_big"))
 
     try:
         if not zipfile.is_zipfile(zip_file.stream):
-            return show_message(
-                "The selected file is not a valid ZIP archive."
-            )
+            return show_message(tr("s_zip_invalid"))
     except Exception:
-        return show_message("Could not read the ZIP file.")
+        return show_message(tr("s_zip_read"))
 
     zip_file.stream.seek(0)
 
@@ -970,7 +1042,7 @@ def upload():
     logo_info, logo_error = validate_image(logo_file)
 
     if logo_error:
-        return show_message("Logo: " + logo_error)
+        return show_message(tr("s_logo") + logo_error)
 
     # Validate screenshots
     validated_screenshots = []
@@ -979,7 +1051,7 @@ def upload():
         image_info, image_error = validate_image(screenshot)
 
         if image_error:
-            return show_message("Screenshot: " + image_error)
+            return show_message(tr("s_shot") + image_error)
 
         validated_screenshots.append({
             "file": screenshot,
@@ -1052,7 +1124,7 @@ def upload():
         }).execute()
 
         return show_message(
-            "Product uploaded successfully!",
+            tr("s_up_ok"),
             success=True
         )
 
@@ -1070,9 +1142,7 @@ def upload():
                     repr(cleanup_error)
                 )
 
-        return show_message(
-            "Upload failed. Please check the server terminal."
-        )
+        return show_message(tr("s_up_fail"))
 
 
 # DOWNLOAD PRODUCT
@@ -1134,7 +1204,7 @@ def get_product_interactions(product_id):
         if not product_exists(product_id):
             return jsonify({
                 "success": False,
-                "message": "Product not found."
+                "message": tr("msg_not_found")
             }), 404
 
         reactions_result = supabase.table(
@@ -1217,7 +1287,7 @@ def react_to_product(product_id):
         if not product_exists(product_id):
             return jsonify({
                 "success": False,
-                "message": "Product not found."
+                "message": tr("msg_not_found")
             }), 404
 
         existing_result = supabase.table(
@@ -1304,7 +1374,7 @@ def react_to_product(product_id):
 
         return jsonify({
             "success": False,
-            "message": "Could not save your reaction."
+            "message": tr("msg_reaction_err")
         }), 500
 
 
@@ -1333,20 +1403,20 @@ def add_product_comment(product_id):
     if not comment:
         return jsonify({
             "success": False,
-            "message": "Comment cannot be empty."
+            "message": tr("msg_comment_empty")
         }), 400
 
     if len(comment) > MAX_COMMENT_LENGTH:
         return jsonify({
             "success": False,
-            "message": "Comment cannot exceed 1000 characters."
+            "message": tr("msg_comment_long")
         }), 400
 
     try:
         if not product_exists(product_id):
             return jsonify({
                 "success": False,
-                "message": "Product not found."
+                "message": tr("msg_not_found")
             }), 404
 
         result = supabase.table("product_comments").insert({
@@ -1366,7 +1436,7 @@ def add_product_comment(product_id):
         print("Add comment error:", repr(error))
         return jsonify({
             "success": False,
-            "message": "Could not save your comment."
+            "message": tr("msg_comment_err")
         }), 500
 
 
@@ -1534,6 +1604,134 @@ def admin_ban_user():
         }), 500
 
 
+# ACCOUNT SETTINGS
+@app.route("/account", methods=["GET", "POST"])
+def account():
+    if "username" not in session:
+        return redirect(url_for("login"))
+
+    username = session["username"]
+    error_key = None
+    error_text = None
+    success_key = None
+
+    if request.method == "POST":
+        action = request.form.get("action")
+
+        try:
+            if action == "profile":
+                display_name = request.form.get("display_name", "").strip()
+                bio = request.form.get("bio", "").strip()
+                language = request.form.get("language", "")
+                avatar_file = request.files.get("avatar")
+
+                if len(display_name) > 40:
+                    error_key = "acc_err_name"
+                elif len(bio) > 300:
+                    error_key = "acc_err_bio"
+                elif language not in LANGUAGES:
+                    error_key = "acc_err_lang"
+                else:
+                    update_data = {
+                        "display_name": display_name or None,
+                        "bio": bio or None,
+                        "language": language
+                    }
+
+                    new_avatar_path = None
+                    old_avatar_path = g.user.get("avatar_path")
+
+                    if avatar_file and avatar_file.filename:
+                        info, img_error = validate_image(avatar_file)
+
+                        if img_error:
+                            error_text = img_error
+                        else:
+                            new_avatar_path = (
+                                f"avatars/{uuid.uuid4().hex}{info['extension']}"
+                            )
+                            supabase.storage.from_(LOGO_BUCKET).upload(
+                                path=new_avatar_path,
+                                file=avatar_file.stream.read(),
+                                file_options={
+                                    "content-type": info["content_type"],
+                                    "upsert": "false"
+                                }
+                            )
+                            update_data["avatar_path"] = new_avatar_path
+
+                    if not error_text:
+                        try:
+                            supabase.table("users").update(
+                                update_data
+                            ).eq("username", username).execute()
+                        except Exception:
+                            if new_avatar_path:
+                                try:
+                                    supabase.storage.from_(LOGO_BUCKET).remove(
+                                        [new_avatar_path]
+                                    )
+                                except Exception:
+                                    pass
+                            raise
+
+                        if new_avatar_path and old_avatar_path:
+                            try:
+                                supabase.storage.from_(LOGO_BUCKET).remove(
+                                    [old_avatar_path]
+                                )
+                            except Exception as cleanup_error:
+                                print("Old avatar cleanup error:", repr(cleanup_error))
+
+                        success_key = "acc_saved"
+
+            elif action == "password":
+                current_pw = request.form.get("current_password", "")
+                new_pw = request.form.get("new_password", "")
+
+                row = supabase.table("users").select(
+                    "password_hash"
+                ).eq("username", username).limit(1).execute()
+
+                if not row.data or not check_password_hash(
+                    row.data[0]["password_hash"], current_pw
+                ):
+                    error_key = "acc_err_pw_wrong"
+                elif len(new_pw) < 8:
+                    error_key = "acc_err_pw_short"
+                else:
+                    supabase.table("users").update({
+                        "password_hash": generate_password_hash(new_pw)
+                    }).eq("username", username).execute()
+
+                    success_key = "acc_pw_changed"
+
+        except Exception as error:
+            print("Account update error:", repr(error))
+            error_key = "acc_err_generic"
+
+        # Güncel veriyi yenidən oxu ki, səhifə dərhal yeni dildə açılsın
+        fresh_user = get_user_record(username)
+        if fresh_user:
+            g.user = fresh_user
+
+    response = make_response(render_template(
+        "Account.html",
+        error_key=error_key,
+        error_text=error_text,
+        success_key=success_key
+    ))
+
+    if g.user.get("language") in LANGUAGES:
+        response.set_cookie(
+            "lang", g.user["language"],
+            max_age=60 * 60 * 24 * 365,
+            samesite="Lax"
+        )
+
+    return response
+
+
 # SUPPORT
 @app.route("/support")
 def support():
@@ -1552,7 +1750,7 @@ def register():
     if not username or not email or not password:
         return jsonify({
             "success": False,
-            "message": "All fields are required!"
+            "message": tr("msg_fill_all")
         }), 400
 
     try:
@@ -1563,7 +1761,7 @@ def register():
         if existing_username.data:
             return jsonify({
                 "success": False,
-                "message": "This username is already taken!"
+                "message": tr("msg_username_taken")
             }), 409
 
         existing_email = supabase.table("users").select(
@@ -1573,7 +1771,7 @@ def register():
         if existing_email.data:
             return jsonify({
                 "success": False,
-                "message": "This email is already registered!"
+                "message": tr("msg_email_taken")
             }), 409
 
         password_hash = generate_password_hash(password)
@@ -1586,14 +1784,14 @@ def register():
 
         return jsonify({
             "success": True,
-            "message": "Registration successful!"
+            "message": tr("msg_reg_ok")
         }), 201
 
     except Exception as error:
         print("Registration error:", repr(error))
         return jsonify({
             "success": False,
-            "message": "Registration failed. Please try again."
+            "message": tr("msg_reg_fail")
         }), 500
 
 
@@ -1608,7 +1806,7 @@ def api_login():
     if not username or not password:
         return jsonify({
             "success": False,
-            "message": "Username and password are required!"
+            "message": tr("msg_login_fields")
         }), 400
 
     try:
@@ -1619,7 +1817,7 @@ def api_login():
         if not result.data:
             return jsonify({
                 "success": False,
-                "message": "Wrong username or password!"
+                "message": tr("msg_wrong_login")
             }), 401
 
         user = result.data[0]
@@ -1629,22 +1827,28 @@ def api_login():
         ):
             return jsonify({
                 "success": False,
-                "message": "Wrong username or password!"
+                "message": tr("msg_wrong_login")
             }), 401
 
         # Checked after the password so ban status is not leaked
         if user.get("is_banned"):
             return jsonify({
                 "success": False,
-                "message": "Your account has been banned."
+                "message": tr("msg_banned")
             }), 403
 
         session.clear()
         session["username"] = user["username"]
 
+        cookie_lang = request.cookies.get("lang")
+        if cookie_lang in LANGUAGES:
+            supabase.table("users").update({
+                "language": cookie_lang
+            }).eq("username", user["username"]).execute()
+
         return jsonify({
             "success": True,
-            "message": "Login successful!",
+            "message": tr("msg_login_ok"),
             "username": user["username"]
         }), 200
 
@@ -1652,7 +1856,7 @@ def api_login():
         print("Login error:", repr(error))
         return jsonify({
             "success": False,
-            "message": "Login failed. Please try again."
+            "message": tr("msg_login_fail")
         }), 500
 
 
@@ -1683,12 +1887,14 @@ def logout():
         "message": "Logged out successfully!"
     })
 
+
 @app.route("/google6484f5edb787bc0f.html")
 def google_verify():
     return Response(
         "google-site-verification: google6484f5edb787bc0f.html",
         mimetype="text/html"
     )
+
 
 @app.route("/robots.txt")
 def robots():
@@ -1732,6 +1938,7 @@ def sitemap():
     )
 
     return Response(xml, mimetype="application/xml")
+
 
 # FILE TOO LARGE
 @app.errorhandler(413)

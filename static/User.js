@@ -1,36 +1,4 @@
-
-const loginButton = document.getElementById("GirisButon");
 const logoutButton = document.getElementById("LogoutButon");
-
-async function updateUserButton() {
-    if (!loginButton || !logoutButton) return;
-
-    try {
-        const response = await fetch("/api/me");
-
-        if (!response.ok) {
-            loginButton.textContent = "Login";
-            loginButton.href = "/login";
-            logoutButton.hidden = true;
-            return;
-        }
-
-        const data = await response.json();
-
-        if (data.logged_in) {
-            loginButton.textContent = data.username;
-          loginButton.removeAttribute("href");
-            loginButton.style.cursor = "default";
-            logoutButton.hidden = false;
-        } else {
-            loginButton.textContent = "Login";
-            loginButton.href = "/login";
-            logoutButton.hidden = true;
-        }
-    } catch (error) {
-        console.error("User check error:", error);
-    }
-}
 
 if (logoutButton) {
     logoutButton.addEventListener("click", async () => {
@@ -56,5 +24,3 @@ if (logoutButton) {
         }
     });
 }
-
-updateUserButton();

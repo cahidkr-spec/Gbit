@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ current_lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,40 +32,31 @@
         <div class="logo">Gbit</div>
 
         <ul class="menu">
-            <li>
-                <a href="{{ url_for('home') }}">Home</a>
-            </li>
-            <li>
-                <a href="{{ url_for('downloads') }}">Downloads</a>
-            </li>
-            <li>
-                <a href="{{ url_for('support') }}">Support</a>
-            </li>
-            <li>
-                <a href="{{ url_for('dashboard') }}">Dashboard</a>
-            </li>
+            <li><a href="{{ url_for('home') }}">{{ t('nav_home') }}</a></li>
+            <li><a href="{{ url_for('downloads') }}">{{ t('nav_downloads') }}</a></li>
+            <li><a href="{{ url_for('support') }}">{{ t('nav_support') }}</a></li>
+            <li><a href="{{ url_for('dashboard') }}">{{ t('nav_dashboard') }}</a></li>
         </ul>
 
         <div class="user-menu">
-            <a class="upload-btn"
-               href="{{ url_for('upload') }}"
-               style="text-decoration: none;">
-                Upload Product
-            </a>
+            <select class="lang-select" aria-label="Language"
+                    onchange="location.href='/set-language/' + this.value">
+                {% for code in languages %}
+                    <option value="{{ code }}" {% if code == current_lang %}selected{% endif %}>{{ code|upper }}</option>
+                {% endfor %}
+            </select>
 
-            <a class="giris"
-               id="GirisButon"
-               href="{{ url_for('login') }}"
-               style="text-decoration: none;">
-                Login
-            </a>
+            <a class="upload-btn" href="{{ url_for('upload') }}">{{ t('nav_upload') }}</a>
 
-            <button class="logout-btn"
-                    id="LogoutButon"
-                    type="button"
-                    hidden>
-                Logout
-            </button>
+            {% if me %}
+                <a class="user-link" href="{{ url_for('account') }}" title="{{ t('nav_account') }}">
+                    {% if avatar_url %}<img class="user-avatar" src="{{ avatar_url }}" alt="">{% endif %}
+                    <span>{{ me.display_name or me.username }}</span>
+                </a>
+                <button class="logout-btn" id="LogoutButon" type="button">{{ t('nav_logout') }}</button>
+            {% else %}
+                <a class="giris" href="{{ url_for('login') }}">{{ t('nav_login') }}</a>
+            {% endif %}
         </div>
     </nav>
 

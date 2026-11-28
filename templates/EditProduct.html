@@ -1,7 +1,6 @@
-
 {% extends "base.html" %}
 
-{% block title %}Edit Product | Gbit{% endblock %}
+{% block title %}{{ t('edit_h1') }} | Gbit{% endblock %}
 
 {% block content %}
 
@@ -391,7 +390,7 @@
     </div>
 
     <div class="loading-text">
-        LOADING...
+        {{ t('loading') }}
     </div>
 
 </div>
@@ -403,10 +402,10 @@
 
     <div class="edit-product-header">
 
-        <h1>Edit Product</h1>
+        <h1>{{ t('edit_h1') }}</h1>
 
         <p>
-            Update your product information.
+            {{ t('edit_sub') }}
         </p>
 
     </div>
@@ -417,11 +416,11 @@
     <div class="edit-product-card">
 
         <h2 class="card-title">
-            Product Information
+            {{ t('prod_info') }}
         </h2>
 
         <p class="card-description">
-            Change your product details and settings.
+            {{ t('edit_card_p') }}
         </p>
 
 
@@ -430,7 +429,7 @@
         <div class="product-name">
 
             <span class="product-name-label">
-                Editing:
+                {{ t('edit_editing') }}
             </span>
 
             <strong>{{ product.name }}</strong>
@@ -458,7 +457,7 @@
             <div class="form-group">
 
                 <label for="name" class="form-label">
-                    Product Name
+                    {{ t('prod_name') }}
                 </label>
 
                 <input
@@ -468,12 +467,12 @@
                     class="form-input"
                     value="{{ product.name }}"
                     maxlength="100"
-                    placeholder="Enter product name"
+                    placeholder="{{ t('edit_name_ph') }}"
                     required
                 >
 
                 <span class="form-hint">
-                    Maximum 100 characters.
+                    {{ t('edit_max100') }}
                 </span>
 
             </div>
@@ -484,7 +483,7 @@
             <div class="form-group">
 
                 <label for="description" class="form-label">
-                    Description
+                    {{ t('up_desc') }}
                 </label>
 
                 <textarea
@@ -492,12 +491,12 @@
                     name="description"
                     class="form-textarea"
                     maxlength="5000"
-                    placeholder="Enter product description..."
+                    placeholder="{{ t('edit_desc_ph') }}"
                     required
                 >{{ product.description }}</textarea>
 
                 <span class="form-hint">
-                    Maximum 5000 characters.
+                    {{ t('edit_max5000') }}
                 </span>
 
             </div>
@@ -508,7 +507,7 @@
             <div class="form-group">
 
                 <label for="category" class="form-label">
-                    Category
+                    {{ t('prod_category') }}
                 </label>
 
                 <select
@@ -532,7 +531,7 @@
                         value="{{ category }}"
                         {% if product.category == category %}selected{% endif %}
                     >
-                        {{ category }}
+                        {{ t('cat_' ~ category) }}
                     </option>
 
                     {% endfor %}
@@ -547,12 +546,11 @@
             <div class="info">
 
                 <div class="info-title">
-                    Editing Information
+                    {{ t('edit_info_title') }}
                 </div>
 
                 <div class="info-text">
-                    Update the information carefully.<br>
-                    Your product name, description and category will be changed after saving.
+                    {{ t('edit_info_text')|safe }}
                 </div>
 
             </div>
@@ -563,11 +561,11 @@
             <div class="form-buttons">
 
                 <button type="submit">
-                    Save Changes
+                    {{ t('edit_save') }}
                 </button>
 
                 <a href="{{ url_for('dashboard') }}">
-                    Cancel
+                    {{ t('cancel') }}
                 </a>
 
             </div>

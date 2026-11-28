@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ t('acc_title') }} - Gbit{% endblock %}
+
+{% block content %}
+<style>
+    .account-page { max-width: 640px; margin: 0 auto; padding: 40px 20px 60px; color: #eee; }
+    .account-card { background: #1b1b1b; border: 1px solid #303030; border-radius: 12px; padding: 24px; margin-bottom: 22px; }
+    .account-card h2 { margin: 0 0 18px; font-size: 20px; color: #fff; }
+    .account-card label { display: block; margin: 14px 0 6px; font-size: 12px; color: #999; }
+    .account-card input[type=text], .account-card input[type=password],
+    .account-card textarea, .account-card select {
+        width: 100%; padding: 12px 14px; background: #151515; color: #eee;
+        border: 1px solid #353535; border-radius: 7px; font-size: 13px; font-family: inherit;
+    }
+    .account-card textarea { min-height: 90px; resize: vertical; }
+    .account-card button { margin-top: 18px; padding: 11px 18px; background: #eee; color: #111;
+        border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .account-avatar { width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
+        background: #252525; border: 1px solid #404040; display: block; margin-bottom: 10px; }
+    .msg { padding: 12px 14px; border-radius: 7px; margin-bottom: 18px; font-size: 13px; }
+    .msg.ok { background: #16301d; border: 1px solid #2d6a3e; color: #9be3b0; }
+    .msg.err { background: #3a1818; border: 1px solid #7a2d2d; color: #f0a0a0; }
+</style>
+
+<main class="account-page">
+    <h1>{{ t('acc_title') }}</h1>
+
+    {% if success_key %}<div class="msg ok">{{ t(success_key) }}</div>{% endif %}
+    {% if error_key %}<div class="msg err">{{ t(error_key) }}</div>{% endif %}
+    {% if error_text %}<div class="msg err">{{ error_text }}</div>{% endif %}
+
+    <form class="account-card" method="POST" enctype="multipart/form-data">
+        <h2>{{ t('acc_profile') }} — {{ me.username }}</h2>
+        <input type="hidden" name="action" value="profile">
+
+        {% if avatar_url %}
+            <img class="account-avatar" src="{{ avatar_url }}" alt="">
+        {% else %}
+            <div class="account-avatar"></div>
+        {% endif %}
+
+        <label>{{ t('acc_avatar') }}</label>
+        <input type="file" name="avatar" accept=".png,.jpg,.jpeg,.webp">
+
+        <label>{{ t('acc_display_name') }}</label>
+        <input type="text" name="display_name" maxlength="40" value="{{ me.display_name or '' }}">
+
+        <label>{{ t('acc_bio') }}</label>
+        <textarea name="bio" maxlength="300">{{ me.bio or '' }}</textarea>
+
+        <label>{{ t('acc_language') }}</label>
+        <select name="language">
+            {% for code, name in languages.items() %}
+                <option value="{{ code }}" {% if code == current_lang %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">{{ t('acc_save') }}</button>
+    </form>
+
+    <form class="account-card" method="POST">
+        <h2>{{ t('acc_password') }}</h2>
+        <input type="hidden" name="action" value="password">
+
+        <label>{{ t('acc_current_pw') }}</label>
+        <input type="password" name="current_password" autocomplete="current-password" required>
+
+        <label>{{ t('acc_new_pw') }}</label>
+        <input type="password" name="new_password" autocomplete="new-password" minlength="8" required>
+
+        <button type="submit">{{ t('acc_change_pw') }}</button>
+    </form>
+</main>
+{% endblock %}

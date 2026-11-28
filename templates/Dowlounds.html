@@ -1,7 +1,6 @@
-
 {% extends "base.html" %}
 
-{% block title %}Downloads - Gbit{% endblock %}
+{% block title %}{{ t('dl_title') }} - Gbit{% endblock %}
 
 {% block content %}
 
@@ -411,10 +410,10 @@
 
     <header class="downloads-header">
 
-        <h1>Downloads</h1>
+        <h1>{{ t('dl_header') }}</h1>
 
         <p>
-            Discover and download useful software and applications.
+            {{ t('dl_subtitle') }}
         </p>
 
     </header>
@@ -427,8 +426,8 @@
         <input
             type="search"
             id="productSearch"
-            placeholder="Search products..."
-            aria-label="Search products"
+            placeholder="{{ t('dl_search') }}"
+            aria-label="{{ t('dl_search') }}"
             autocomplete="off"
         >
 
@@ -438,7 +437,7 @@
     <!-- PRODUCT COUNT -->
 
     <div class="downloads-count" id="productCount" aria-live="polite">
-        {{ products|length }} products
+        {{ products|length }} {{ t('dl_product') if products|length == 1 else t('dl_products') }}
     </div>
 
 
@@ -486,7 +485,7 @@
                 <div class="product-card-body">
 
                     <span class="product-category">
-                        {{ product.category|default('Other', true) }}
+                        {{ t('cat_' ~ product.category) if product.category else t('cat_Other') }}
                     </span>
 
                     <h2>
@@ -501,7 +500,7 @@
 
                         {% else %}
 
-                            No description available.
+                            {{ t('dl_no_desc') }}
 
                         {% endif %}
 
@@ -513,11 +512,11 @@
                     <div class="product-card-footer">
 
                         <span class="product-version">
-                            Version {{ product.version|default('1.0.0', true) }}
+                            {{ t('dl_version') }} {{ product.version|default('1.0.0', true) }}
                         </span>
 
                         <span class="view-product">
-                            View Product &rarr;
+                            {{ t('dl_view') }} &rarr;
                         </span>
 
                     </div>
@@ -532,10 +531,10 @@
 
         <div class="downloads-empty" id="emptyProducts">
 
-            <h2>No products yet</h2>
+            <h2>{{ t('dl_empty_title') }}</h2>
 
             <p>
-                There are no products available right now. Please check back later.
+                {{ t('dl_empty_text') }}
             </p>
 
         </div>
@@ -547,10 +546,10 @@
 
         <div class="downloads-empty" id="noSearchResults" hidden>
 
-            <h2>No products found</h2>
+            <h2>{{ t('dl_none_title') }}</h2>
 
             <p>
-                Try another search term.
+                {{ t('dl_none_text') }}
             </p>
 
         </div>
@@ -574,6 +573,8 @@
     const productCards = document.querySelectorAll(".product-card-link");
     const productCount = document.getElementById("productCount");
     const noSearchResults = document.getElementById("noSearchResults");
+
+    const L = {{ {"one": t('dl_product'), "many": t('dl_products')}|tojson }};
 
     productSearch.addEventListener("input", function () {
 
@@ -601,7 +602,7 @@
         });
 
         productCount.textContent =
-            visibleCount + (visibleCount === 1 ? " product" : " products");
+            visibleCount + " " + (visibleCount === 1 ? L.one : L.many);
 
         noSearchResults.hidden =
             visibleCount !== 0 || productCards.length === 0;

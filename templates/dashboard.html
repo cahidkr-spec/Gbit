@@ -1,7 +1,6 @@
-
 {% extends "base.html" %}
 
-{% block title %}Dashboard | Gbit{% endblock %}
+{% block title %}{{ t('nav_dashboard') }} | Gbit{% endblock %}
 
 {% block content %}
 
@@ -482,7 +481,7 @@
     </div>
 
     <div class="loading-text">
-        LOADING DASHBOARD...
+        {{ t('dash_loading') }}
     </div>
 
 </div>
@@ -495,12 +494,12 @@
     <div class="dashboard-header">
 
         <div>
-            <h1>Dashboard</h1>
-            <p>Manage your products and track their performance.</p>
+            <h1>{{ t('nav_dashboard') }}</h1>
+            <p>{{ t('dash_sub') }}</p>
         </div>
 
         <div class="header-label">
-            GBIT / CONTROL PANEL
+            {{ t('dash_panel') }}
         </div>
 
     </div>
@@ -511,37 +510,37 @@
     <div class="stats-grid">
 
         <div class="stat-card">
-            <h3>Total Products</h3>
+            <h3>{{ t('dash_t_products') }}</h3>
             <div class="stat-value">{{ total_products }}</div>
             <div class="stat-line"></div>
         </div>
 
         <div class="stat-card">
-            <h3>Total Views</h3>
+            <h3>{{ t('dash_t_views') }}</h3>
             <div class="stat-value">{{ total_views }}</div>
             <div class="stat-line"></div>
         </div>
 
         <div class="stat-card">
-            <h3>Total Downloads</h3>
+            <h3>{{ t('dash_t_downloads') }}</h3>
             <div class="stat-value">{{ total_downloads }}</div>
             <div class="stat-line"></div>
         </div>
 
         <div class="stat-card">
-            <h3>Total Likes</h3>
+            <h3>{{ t('dash_t_likes') }}</h3>
             <div class="stat-value">{{ total_likes }}</div>
             <div class="stat-line"></div>
         </div>
 
         <div class="stat-card">
-            <h3>Total Dislikes</h3>
+            <h3>{{ t('dash_t_dislikes') }}</h3>
             <div class="stat-value">{{ total_dislikes }}</div>
             <div class="stat-line"></div>
         </div>
 
         <div class="stat-card">
-            <h3>Total Comments</h3>
+            <h3>{{ t('dash_t_comments') }}</h3>
             <div class="stat-value">{{ total_comments }}</div>
             <div class="stat-line"></div>
         </div>
@@ -556,14 +555,14 @@
         <div class="section-header">
 
             <div>
-                <h2 class="section-title">Analytics</h2>
+                <h2 class="section-title">{{ t('dash_analytics') }}</h2>
                 <p class="section-subtitle">
-                    Performance overview for the last 7 days
+                    {{ t('dash_analytics_p') }}
                 </p>
             </div>
 
             <div class="header-label">
-                LAST 7 DAYS
+                {{ t('dash_7days') }}
             </div>
 
         </div>
@@ -582,9 +581,9 @@
         <div class="section-header">
 
             <div>
-                <h2 class="section-title">My Products</h2>
+                <h2 class="section-title">{{ t('dash_my_products') }}</h2>
                 <p class="section-subtitle">
-                    Manage and organize your uploaded products
+                    {{ t('dash_my_products_p') }}
                 </p>
             </div>
 
@@ -598,14 +597,14 @@
 
                 <thead>
                     <tr>
-                        <th>Product</th>
-                        <th>Category</th>
-                        <th>Views</th>
-                        <th>Downloads</th>
-                        <th>Likes</th>
-                        <th>Dislikes</th>
-                        <th>Comments</th>
-                        <th>Actions</th>
+                        <th>{{ t('dash_col_product') }}</th>
+                        <th>{{ t('prod_category') }}</th>
+                        <th>{{ t('dash_views') }}</th>
+                        <th>{{ t('dash_downloads') }}</th>
+                        <th>{{ t('dash_likes') }}</th>
+                        <th>{{ t('dash_dislikes') }}</th>
+                        <th>{{ t('prod_comments') }}</th>
+                        <th>{{ t('dash_actions') }}</th>
                     </tr>
                 </thead>
 
@@ -623,7 +622,7 @@
 
                         <td>
                             <span class="category-label">
-                                {{ product.category }}
+                                {{ t('cat_' ~ product.category) }}
                             </span>
                         </td>
 
@@ -645,42 +644,42 @@
                                     href="{{ url_for('product_details', product_id=product.id) }}"
                                     class="action-btn"
                                 >
-                                    View
+                                    {{ t('dash_view') }}
                                 </a>
 
                                 <a
                                     href="{{ url_for('edit_product', product_id=product.id) }}"
                                     class="action-btn"
                                 >
-                                    Edit
+                                    {{ t('dash_edit') }}
                                 </a>
 
                                 <a
                                     href="{{ url_for('change_product_logo', product_id=product.id) }}"
                                     class="action-btn"
                                 >
-                                    Logo
+                                    {{ t('dash_logo') }}
                                 </a>
 
                                 <a
                                     href="{{ url_for('change_product_zip', product_id=product.id) }}"
                                     class="action-btn"
                                 >
-                                    ZIP
+                                    {{ t('dash_zip') }}
                                 </a>
 
                                 <form
                                     method="POST"
                                     action="{{ url_for('delete_product', product_id=product.id) }}"
                                     class="delete-form"
-                                    onsubmit="return confirm('Are you sure you want to delete {{ product.name|e }}? This action cannot be undone.');"
+                                    onsubmit='return confirm({{ t("dash_confirm").replace("{name}", product.name)|tojson }});'
                                 >
 
                                     <button
                                         type="submit"
                                         class="action-btn delete-btn"
                                     >
-                                        Delete
+                                        {{ t('dash_delete') }}
                                     </button>
 
                                 </form>
@@ -702,7 +701,7 @@
         {% else %}
 
         <div class="empty-message">
-            You haven't uploaded any products yet.
+            {{ t('dash_none') }}
         </div>
 
         {% endif %}
@@ -717,9 +716,9 @@
         <div class="section-header">
 
             <div>
-                <h2 class="section-title">Recent Comments</h2>
+                <h2 class="section-title">{{ t('dash_recent') }}</h2>
                 <p class="section-subtitle">
-                    Latest feedback from your users
+                    {{ t('dash_recent_p') }}
                 </p>
             </div>
 
@@ -746,7 +745,7 @@
                 </div>
 
                 <div class="comment-product">
-                    On: {{ comment.product_name }}
+                    {{ t('dash_on') }}{{ comment.product_name }}
                 </div>
 
                 <div class="comment-content">
@@ -762,7 +761,7 @@
         {% else %}
 
         <div class="empty-message">
-            No comments yet.
+            {{ t('dash_no_comments') }}
         </div>
 
         {% endif %}
@@ -803,7 +802,7 @@
             datasets: [
 
                 {
-                    label: "Views",
+                    label: {{ t('dash_views')|tojson }},
                     data: chartViews,
                     borderColor: "#ffffff",
                     backgroundColor: "rgba(255,255,255,0.07)",
@@ -817,7 +816,7 @@
                 },
 
                 {
-                    label: "Downloads",
+                    label: {{ t('dash_downloads')|tojson }},
                     data: chartDownloads,
                     borderColor: "#777777",
                     backgroundColor: "rgba(120,120,120,0.06)",
