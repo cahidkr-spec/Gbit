@@ -1683,17 +1683,12 @@ def logout():
         "message": "Logged out successfully!"
     })
 
-# =====================================================
-# SEO: GOOGLE VERIFY, ROBOTS, SITEMAP
-# =====================================================
-
-@app.route("/google9bf4f04cdfd17478.html")
+@app.route("/google6484f5edb787bc0f.html")
 def google_verify():
     return Response(
-        "google-site-verification: google9bf4f04cdfd17478.html",
+        "google-site-verification: google6484f5edb787bc0f.html",
         mimetype="text/html"
     )
-
 
 @app.route("/robots.txt")
 def robots():
