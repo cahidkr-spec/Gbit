@@ -1,18 +1,10 @@
 import os
-import re
-import hmac
 import uuid
 import zipfile
-import hashlib
-import secrets
-import requests
 
 from PIL import Image
 from dotenv import load_dotenv
 from supabase import create_client
-from html import escape
-from google.oauth2 import id_token as google_id_token
-from google.auth.transport import requests as google_requests
 from flask import (
     Flask,
     render_template,
@@ -24,13 +16,13 @@ from flask import (
     g,
     abort,
     Response,
-    send_from_directory,
-    make_response
+    send_from_directory
 )
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
+from flask import make_response
 from translations import TRANSLATIONS, LANGUAGES, DEFAULT_LANG
 
 load_dotenv()
@@ -81,14 +73,6 @@ MAX_IMAGE_SIZE = 5 * 1024 * 1024
 MAX_SCREENSHOTS = 5
 MAX_COMMENT_LENGTH = 1000
 BASE_URL = "https://gbit-1.onrender.com"
-
-# =====================================================
-# AUTH / EMAIL CODE CONFIG
-# =====================================================
-GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
-CODE_TTL_MINUTES = 10
-CODE_MAX_ATTEMPTS = 5
-CODE_RESEND_SECONDS = 60
 
 
 def get_public_image_url(path):
@@ -171,7 +155,7 @@ def login_required_json():
 
 def get_user_record(username):
     result = supabase.table("users").select(
-        "username, is_admin, is_banned, language, bio"
+       "username, is_admin, is_banned, language, bio"
     ).eq("username", username).limit(1).execute()
 
     return result.data[0] if result.data else None
@@ -286,138 +270,6 @@ def set_language(lang):
         samesite="Lax"
     )
     return response
-
-
-# =====================================================
-# AUTH HELPERS (email code + Google)
-# =====================================================
-
-def hash_code(username, code):
-    return hmac.new(
-        app.secret_key.encode(),
-        f"{username}:{code}".encode(),
-        hashlib.sha256
-    ).hexdigest()
-
-
-def parse_ts(value):
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
-
-
-def mask_email(email):
-    name, _, domain = email.partition("@")
-    return name[:2] + "***@" + domain
-
-
-def send_email(to_email, subject, text, html):
-    """Brevo HTTP API. Render free planinda SMTP portlari bagli oldugu ucun SMTP islemir."""
-    api_key = os.getenv("BREVO_API_KEY")
-    sender = os.getenv("MAIL_SENDER")
-
-    if not api_key or not sender:
-        raise RuntimeError("BREVO_API_KEY or MAIL_SENDER is missing.")
-
-    response = requests.post(
-        "https://api.brevo.com/v3/smtp/email",
-        headers={
-            "api-key": api_key,
-            "accept": "application/json",
-            "content-type": "application/json"
-        },
-        json={
-            "sender": {"name": "Gbit", "email": sender},
-            "to": [{"email": to_email}],
-            "subject": subject,
-            "textContent": text,
-            "htmlContent": html
-        },
-        timeout=10
-    )
-    response.raise_for_status()
-
-
-def issue_login_code(username, email, strict=False):
-    """
-    Yeni kod yaradir, hash-ini saxlayir, emaile gonderir.
-    Xeta olarsa tercume acari qaytarir, ugurlu olarsa None.
-    Son 60 saniyede kod gonderilibse: strict=False -> kohne kodla davam,
-    strict=True (resend) -> xeta.
-    """
-    now = datetime.now(timezone.utc)
-
-    last = supabase.table("auth_codes").select(
-        "created_at"
-    ).eq("username", username).order("id", desc=True).limit(1).execute()
-
-    if last.data:
-        age = (now - parse_ts(last.data[0]["created_at"])).total_seconds()
-
-        if age < CODE_RESEND_SECONDS:
-            return "msg_code_wait" if strict else None
-
-    code = f"{secrets.randbelow(10 ** 6):06d}"
-
-    supabase.table("auth_codes").delete().eq("username", username).execute()
-    supabase.table("auth_codes").insert({
-        "username": username,
-        "code_hash": hash_code(username, code),
-        "expires_at": (now + timedelta(minutes=CODE_TTL_MINUTES)).isoformat()
-    }).execute()
-
-    intro = tr("mail_intro")
-    note = tr("mail_note").replace("{minutes}", str(CODE_TTL_MINUTES))
-
-    html = (
-        '<div style="font-family:Arial,sans-serif;max-width:420px;margin:0 auto;padding:24px">'
-        '<h2 style="margin:0 0 14px">Gbit</h2>'
-        f'<p style="color:#333;margin:0 0 10px">{escape(intro)}</p>'
-        f'<p style="font-size:34px;letter-spacing:8px;font-weight:700;margin:0 0 14px">{code}</p>'
-        f'<p style="color:#777;font-size:13px;line-height:1.6;margin:0">{escape(note)}</p>'
-        '</div>'
-    )
-
-    try:
-        send_email(email, tr("mail_subject"), f"{intro} {code}\n\n{note}", html)
-    except Exception as error:
-        print("Send code error:", repr(error))
-        supabase.table("auth_codes").delete().eq("username", username).execute()
-        return "msg_code_send_fail"
-
-    return None
-
-
-def finish_login(username):
-    session.clear()
-    session["username"] = username
-
-    # Qonaq kimi secilmis dil hesaba yazilsin
-    cookie_lang = request.cookies.get("lang")
-
-    if cookie_lang in LANGUAGES:
-        try:
-            supabase.table("users").update({
-                "language": cookie_lang
-            }).eq("username", username).execute()
-        except Exception as error:
-            print("Language sync error:", repr(error))
-
-
-def make_unique_username(base):
-    # "_" ve "%" ilike-da joker simvoldur, ona gore silinir
-    base = re.sub(r"[^A-Za-z0-9.-]", "", base)[:20] or "user"
-    candidate = base
-
-    for _ in range(10):
-        exists = supabase.table("users").select(
-            "username"
-        ).ilike("username", candidate).limit(1).execute()
-
-        if not exists.data:
-            return candidate
-
-        candidate = f"{base}{secrets.randbelow(9000) + 1000}"
-
-    return f"user{secrets.token_hex(4)}"
 
 
 # GOOGLE SEARCH CONSOLE VERIFICATION
@@ -1098,7 +950,7 @@ def login():
     if "username" in session:
         return redirect(url_for("downloads"))
 
-    return render_template("Login.html", google_client_id=GOOGLE_CLIENT_ID)
+    return render_template("Login.html")
 
 
 # UPLOAD PRODUCT
@@ -1745,7 +1597,8 @@ def admin_ban_user():
         }), 500
 
 
-# ACCOUNT SETTINGS
+# ACCOUNT SETTINGS  (avatar ve display name olmadan)
+# app.py icinde kohne account() route-unu bununla evez et
 @app.route("/account", methods=["GET", "POST"])
 def account():
     if "username" not in session:
@@ -1820,9 +1673,10 @@ def account():
 
     return response
 
-
 # =====================================================
 # ADMIN: ROLE CHANGE + PERMANENT USER DELETE
+# app.py icinde "# SUPPORT" route-unun ustune yapisdir
+# (evvelki app_admin_additions.py ile birge isleyir)
 # =====================================================
 
 def purge_product(product):
@@ -1988,10 +1842,9 @@ def admin_delete_user():
             "success": False,
             "message": "Could not delete the user."
         }), 500
-
-
 # =====================================================
 # ADMIN: STATS / USERS / PRODUCTS
+# app.py icinde "# SUPPORT" route-unun ustune yapisdir
 # =====================================================
 
 def count_rows(table, column="id", **filters):
@@ -2138,7 +1991,6 @@ def admin_delete_product(product_id):
             "message": "Could not delete product."
         }), 500
 
-
 # SUPPORT
 @app.route("/support")
 def support():
@@ -2202,9 +2054,7 @@ def register():
         }), 500
 
 
-# =====================================================
-# LOGIN API (email code flow)
-# =====================================================
+# LOGIN API
 @app.route("/api/login", methods=["POST"])
 def api_login():
     data = request.get_json(silent=True) or {}
@@ -2220,7 +2070,7 @@ def api_login():
 
     try:
         result = supabase.table("users").select(
-            "username, email, password_hash, is_banned"
+            "username, password_hash, is_banned"
         ).ilike("username", username).limit(1).execute()
 
         if not result.data:
@@ -2231,7 +2081,9 @@ def api_login():
 
         user = result.data[0]
 
-        if not check_password_hash(user["password_hash"], password):
+        if not check_password_hash(
+            user["password_hash"], password
+        ):
             return jsonify({
                 "success": False,
                 "message": tr("msg_wrong_login")
@@ -2244,271 +2096,23 @@ def api_login():
                 "message": tr("msg_banned")
             }), 403
 
-        if not user.get("email"):
-            return jsonify({
-                "success": False,
-                "message": tr("msg_code_send_fail")
-            }), 500
-
-        error_key = issue_login_code(user["username"], user["email"])
-
-        if error_key:
-            return jsonify({
-                "success": False,
-                "message": tr(error_key)
-            }), 503
-
         session.clear()
-        session["pending_user"] = user["username"]
+        session["username"] = user["username"]
+
+        cookie_lang = request.cookies.get("lang")
+        if cookie_lang in LANGUAGES:
+            supabase.table("users").update({
+                "language": cookie_lang
+            }).eq("username", user["username"]).execute()
 
         return jsonify({
             "success": True,
-            "need_code": True,
-            "email": mask_email(user["email"]),
-            "message": tr("msg_code_sent")
+            "message": tr("msg_login_ok"),
+            "username": user["username"]
         }), 200
 
     except Exception as error:
         print("Login error:", repr(error))
-        return jsonify({
-            "success": False,
-            "message": tr("msg_login_fail")
-        }), 500
-
-
-# =====================================================
-# VERIFY CODE
-# =====================================================
-@app.route("/api/verify-code", methods=["POST"])
-def api_verify_code():
-    username = session.get("pending_user")
-
-    if not username:
-        return jsonify({
-            "success": False,
-            "restart": True,
-            "message": tr("msg_code_expired")
-        }), 401
-
-    data = request.get_json(silent=True) or {}
-    code = str(data.get("code", "")).strip()
-
-    if not (code.isdigit() and len(code) == 6):
-        return jsonify({
-            "success": False,
-            "message": tr("msg_code_invalid")
-        }), 400
-
-    try:
-        result = supabase.table("auth_codes").select(
-            "id, code_hash, attempts, expires_at"
-        ).eq("username", username).order("id", desc=True).limit(1).execute()
-
-        row = result.data[0] if result.data else None
-
-        if not row or datetime.now(timezone.utc) > parse_ts(row["expires_at"]):
-            supabase.table("auth_codes").delete().eq("username", username).execute()
-            session.pop("pending_user", None)
-
-            return jsonify({
-                "success": False,
-                "restart": True,
-                "message": tr("msg_code_expired")
-            }), 400
-
-        if not hmac.compare_digest(row["code_hash"], hash_code(username, code)):
-            attempts = row["attempts"] + 1
-
-            if attempts >= CODE_MAX_ATTEMPTS:
-                supabase.table("auth_codes").delete().eq("username", username).execute()
-                session.pop("pending_user", None)
-
-                return jsonify({
-                    "success": False,
-                    "restart": True,
-                    "message": tr("msg_code_locked")
-                }), 429
-
-            supabase.table("auth_codes").update({
-                "attempts": attempts
-            }).eq("id", row["id"]).execute()
-
-            return jsonify({
-                "success": False,
-                "message": tr("msg_code_wrong")
-            }), 400
-
-        # Dogru kod: bir defelik istifade
-        supabase.table("auth_codes").delete().eq("username", username).execute()
-
-        user = get_user_record(username)
-
-        if not user or user.get("is_banned"):
-            session.clear()
-
-            return jsonify({
-                "success": False,
-                "restart": True,
-                "message": tr("msg_banned")
-            }), 403
-
-        # Email sahibliyi subut olundu
-        supabase.table("users").update({
-            "email_verified": True
-        }).eq("username", username).execute()
-
-        finish_login(username)
-
-        return jsonify({
-            "success": True,
-            "message": tr("msg_login_ok")
-        }), 200
-
-    except Exception as error:
-        print("Verify code error:", repr(error))
-        return jsonify({
-            "success": False,
-            "message": tr("msg_login_fail")
-        }), 500
-
-
-# =====================================================
-# RESEND CODE
-# =====================================================
-@app.route("/api/resend-code", methods=["POST"])
-def api_resend_code():
-    username = session.get("pending_user")
-
-    if not username:
-        return jsonify({
-            "success": False,
-            "restart": True,
-            "message": tr("msg_code_expired")
-        }), 401
-
-    try:
-        user = get_user_record(username)
-        email_result = supabase.table("users").select(
-            "email"
-        ).eq("username", username).limit(1).execute()
-
-        if not user or user.get("is_banned") or not email_result.data:
-            session.pop("pending_user", None)
-
-            return jsonify({
-                "success": False,
-                "restart": True,
-                "message": tr("msg_code_expired")
-            }), 403
-
-        error_key = issue_login_code(
-            username, email_result.data[0]["email"], strict=True
-        )
-
-        if error_key:
-            return jsonify({
-                "success": False,
-                "message": tr(error_key)
-            }), 429 if error_key == "msg_code_wait" else 503
-
-        return jsonify({
-            "success": True,
-            "message": tr("msg_code_sent")
-        }), 200
-
-    except Exception as error:
-        print("Resend code error:", repr(error))
-        return jsonify({
-            "success": False,
-            "message": tr("msg_code_send_fail")
-        }), 500
-
-
-# =====================================================
-# GOOGLE LOGIN (kod lazim deyil, Google emaili tesdiqleyir)
-# =====================================================
-@app.route("/api/google-login", methods=["POST"])
-def api_google_login():
-    if not GOOGLE_CLIENT_ID:
-        return jsonify({
-            "success": False,
-            "message": tr("msg_google_unavailable")
-        }), 503
-
-    data = request.get_json(silent=True) or {}
-    credential = data.get("credential", "")
-
-    if not isinstance(credential, str) or not credential:
-        return jsonify({
-            "success": False,
-            "message": tr("msg_google_failed")
-        }), 400
-
-    try:
-        info = google_id_token.verify_oauth2_token(
-            credential,
-            google_requests.Request(),
-            GOOGLE_CLIENT_ID
-        )
-    except Exception as error:
-        print("Google token error:", repr(error))
-        return jsonify({
-            "success": False,
-            "message": tr("msg_google_failed")
-        }), 401
-
-    email = (info.get("email") or "").strip().lower()
-
-    if not email or not info.get("email_verified"):
-        return jsonify({
-            "success": False,
-            "message": tr("msg_google_failed")
-        }), 401
-
-    try:
-        existing = supabase.table("users").select(
-            "username, is_banned, email_verified"
-        ).eq("email", email).limit(1).execute()
-
-        if existing.data:
-            user = existing.data[0]
-
-            if user.get("is_banned"):
-                return jsonify({
-                    "success": False,
-                    "message": tr("msg_banned")
-                }), 403
-
-            # Email evvelce tesdiqlenmeyibse, kohne sifre etibarsiz sayilir
-            # (basqasinin emaili ile onceden acilmis hesab ele kecirilmesin)
-            if not user.get("email_verified"):
-                supabase.table("users").update({
-                    "email_verified": True,
-                    "password_hash": generate_password_hash(secrets.token_urlsafe(32))
-                }).eq("username", user["username"]).execute()
-
-            finish_login(user["username"])
-
-        else:
-            base = info.get("name") or email.split("@")[0]
-            username = make_unique_username(base)
-
-            supabase.table("users").insert({
-                "username": username,
-                "email": email,
-                "password_hash": generate_password_hash(secrets.token_urlsafe(32)),
-                "email_verified": True
-            }).execute()
-
-            finish_login(username)
-
-        return jsonify({
-            "success": True,
-            "message": tr("msg_login_ok")
-        }), 200
-
-    except Exception as error:
-        print("Google login error:", repr(error))
         return jsonify({
             "success": False,
             "message": tr("msg_login_fail")
