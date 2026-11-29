@@ -1,3 +1,5 @@
+# translations.py
+
 DEFAULT_LANG = "en"
 LANGUAGES = {"en": "English", "az": "Azərbaycanca", "tr": "Türkçe"}
 
@@ -203,7 +205,32 @@ TRANSLATIONS = {
         "zip_info_title": "Upload Information",
         "zip_info_text": "Maximum file size: 50 MB.<br>Only valid ZIP files are accepted.<br>Your old ZIP will be replaced after a successful update.",
         "zip_upload": "Upload New ZIP", "zip_bad": "Please select a valid ZIP file.", "zip_selected": "Selected: ",
+        "nav_login_register": "Login / Register",
+
+        # ---------- EMAIL CODE / GOOGLE LOGIN (NEW) ----------
+        "or_divider": "or",
+        "code_title": "Check your email",
+        "code_sub": "We sent a 6-digit security code to {email}. Check your spam folder if you don't see it.",
+        "code_label": "Security code",
+        "code_verify": "Verify and log in",
+        "code_resend": "Send a new code",
+        "code_resend_in": "Send a new code in {s}s",
+        "code_back": "Back to login",
+        "js_code_len": "Enter the 6-digit code.",
+        "msg_code_sent": "A security code has been sent to your email.",
+        "msg_code_wait": "Please wait a minute before requesting a new code.",
+        "msg_code_send_fail": "Could not send the security code. Please try again later.",
+        "msg_code_expired": "This code has expired. Please log in again.",
+        "msg_code_wrong": "Wrong code. Please try again.",
+        "msg_code_invalid": "Enter the 6-digit code.",
+        "msg_code_locked": "Too many wrong attempts. Please log in again.",
+        "msg_google_failed": "Google sign-in failed. Please try again.",
+        "msg_google_unavailable": "Google sign-in is not available right now.",
+        "mail_subject": "Your Gbit security code",
+        "mail_intro": "Your Gbit security code is:",
+        "mail_note": "It expires in {minutes} minutes. If you did not try to log in, ignore this email and consider changing your password.",
     },
+
     "az": {
         "nav_home": "Ana səhifə", "nav_downloads": "Yükləmələr", "nav_support": "Dəstək",
         "nav_dashboard": "İdarə paneli", "nav_upload": "Məhsul yüklə",
@@ -405,7 +432,32 @@ TRANSLATIONS = {
         "zip_info_title": "Yükləmə məlumatı",
         "zip_info_text": "Maksimum fayl ölçüsü: 50 MB.<br>Yalnız düzgün ZIP faylları qəbul olunur.<br>Köhnə ZIP faylı uğurlu yenilənmədən sonra əvəz olunacaq.",
         "zip_upload": "Yeni ZIP yüklə", "zip_bad": "Zəhmət olmasa düzgün ZIP faylı seçin.", "zip_selected": "Seçildi: ",
+        "nav_login_register": "Giriş / Qeydiyyat",
+
+        # ---------- EMAIL CODE / GOOGLE LOGIN (NEW) ----------
+        "or_divider": "və ya",
+        "code_title": "E-poçtunuzu yoxlayın",
+        "code_sub": "{email} ünvanına 6 rəqəmli təhlükəsizlik kodu göndərdik. Görmürsünüzsə spam qovluğuna baxın.",
+        "code_label": "Təhlükəsizlik kodu",
+        "code_verify": "Təsdiqlə və daxil ol",
+        "code_resend": "Yeni kod göndər",
+        "code_resend_in": "{s} saniyədən sonra yeni kod göndər",
+        "code_back": "Girişə qayıt",
+        "js_code_len": "6 rəqəmli kodu daxil edin.",
+        "msg_code_sent": "Təhlükəsizlik kodu e-poçtunuza göndərildi.",
+        "msg_code_wait": "Yeni kod istəməzdən əvvəl bir dəqiqə gözləyin.",
+        "msg_code_send_fail": "Təhlükəsizlik kodunu göndərmək mümkün olmadı. Bir az sonra yenidən cəhd edin.",
+        "msg_code_expired": "Bu kodun vaxtı bitib. Yenidən daxil olun.",
+        "msg_code_wrong": "Kod yanlışdır. Yenidən cəhd edin.",
+        "msg_code_invalid": "6 rəqəmli kodu daxil edin.",
+        "msg_code_locked": "Çox sayda yanlış cəhd. Yenidən daxil olun.",
+        "msg_google_failed": "Google ilə giriş alınmadı. Yenidən cəhd edin.",
+        "msg_google_unavailable": "Google ilə giriş hazırda mövcud deyil.",
+        "mail_subject": "Gbit təhlükəsizlik kodunuz",
+        "mail_intro": "Gbit təhlükəsizlik kodunuz:",
+        "mail_note": "Kodun müddəti {minutes} dəqiqədir. Daxil olmağa cəhd etməmisinizsə, bu e-poçtu nəzərə almayın və şifrənizi dəyişməyi düşünün.",
     },
+
     "tr": {
         "nav_home": "Ana Sayfa", "nav_downloads": "İndirmeler", "nav_support": "Destek",
         "nav_dashboard": "Panel", "nav_upload": "Ürün Yükle",
@@ -607,5 +659,29 @@ TRANSLATIONS = {
         "zip_info_title": "Yükleme Bilgisi",
         "zip_info_text": "En büyük dosya boyutu: 50 MB.<br>Yalnızca geçerli ZIP dosyaları kabul edilir.<br>Eski ZIP dosyanız başarılı güncellemeden sonra değiştirilecek.",
         "zip_upload": "Yeni ZIP Yükle", "zip_bad": "Lütfen geçerli bir ZIP dosyası seçin.", "zip_selected": "Seçildi: ",
+        "nav_login_register": "Giriş / Kayıt",
+
+        # ---------- EMAIL CODE / GOOGLE LOGIN (NEW) ----------
+        "or_divider": "veya",
+        "code_title": "E-postanızı kontrol edin",
+        "code_sub": "{email} adresine 6 haneli güvenlik kodu gönderdik. Görmüyorsanız spam klasörüne bakın.",
+        "code_label": "Güvenlik kodu",
+        "code_verify": "Doğrula ve giriş yap",
+        "code_resend": "Yeni kod gönder",
+        "code_resend_in": "{s} sn sonra yeni kod gönder",
+        "code_back": "Girişe dön",
+        "js_code_len": "6 haneli kodu girin.",
+        "msg_code_sent": "Güvenlik kodu e-postanıza gönderildi.",
+        "msg_code_wait": "Yeni kod istemeden önce bir dakika bekleyin.",
+        "msg_code_send_fail": "Güvenlik kodu gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
+        "msg_code_expired": "Bu kodun süresi doldu. Lütfen tekrar giriş yapın.",
+        "msg_code_wrong": "Kod yanlış. Lütfen tekrar deneyin.",
+        "msg_code_invalid": "6 haneli kodu girin.",
+        "msg_code_locked": "Çok fazla yanlış deneme. Lütfen tekrar giriş yapın.",
+        "msg_google_failed": "Google ile giriş başarısız. Lütfen tekrar deneyin.",
+        "msg_google_unavailable": "Google ile giriş şu anda kullanılamıyor.",
+        "mail_subject": "Gbit güvenlik kodunuz",
+        "mail_intro": "Gbit güvenlik kodunuz:",
+        "mail_note": "Kodun süresi {minutes} dakikadır. Giriş yapmayı siz denemediyseniz bu e-postayı yok sayın ve şifrenizi değiştirmeyi düşünün.",
     },
 }

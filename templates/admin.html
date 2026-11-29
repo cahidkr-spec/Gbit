@@ -5,128 +5,194 @@
 {% block head %}
 <style>
     * { box-sizing: border-box; }
-
     body { background: #111; color: #eee; }
 
-    .admin-container {
-        max-width: 1000px;
-        margin: 0 auto;
-        padding: 40px 25px;
+    .admin { max-width: 1150px; margin: 0 auto; padding: 36px 24px 70px; }
+
+    .head {
+        display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+        background: #1b1b1b; border: 1px solid #303030; border-radius: 12px;
+        padding: 24px 26px; margin-bottom: 18px;
     }
+    .head h1 { color: #fff; font-size: 26px; font-weight: 700; letter-spacing: -0.5px; margin: 0 0 4px; }
+    .head p { color: #888; font-size: 13px; margin: 0; }
 
-    .admin-header {
-        background: #1b1b1b;
-        border: 1px solid #303030;
-        border-radius: 12px;
-        padding: 28px;
-        margin-bottom: 25px;
+    .btn {
+        padding: 9px 15px; border-radius: 6px; font: inherit; font-size: 12px; font-weight: 600;
+        cursor: pointer; border: 1px solid #404040; background: #292929; color: #eee; transition: 0.2s;
     }
+    .btn:hover { background: #353535; border-color: #666; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.primary { background: #eee; color: #111; border-color: #eee; }
+    .btn.primary:hover { background: #ccc; }
+    .btn.danger { background: #3a1f1f; border-color: #6b3030; color: #f0a0a0; }
+    .btn.danger:hover { background: #4a2626; border-color: #8a4040; }
+    .btn.small { padding: 6px 11px; }
+    a.btn { text-decoration: none; display: inline-block; }
 
-    .admin-header h1 {
-        color: #fff;
-        font-size: 30px;
-        font-weight: 700;
-        letter-spacing: -1px;
-        margin: 0 0 8px;
+    /* STATS */
+    .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 18px; }
+    .stat { background: #1b1b1b; border: 1px solid #303030; border-radius: 10px; padding: 16px 18px; }
+    .stat .num { font-size: 26px; font-weight: 700; color: #fff; letter-spacing: -1px; }
+    .stat .lbl { color: #888; font-size: 12px; margin-top: 3px; }
+    .stat.warn .num { color: #f0a0a0; }
+
+    /* TABS + TOOLBAR */
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 6px; background: #1b1b1b; border: 1px solid #303030; border-radius: 9px; padding: 4px; }
+    .tab {
+        padding: 8px 15px; border: 0; border-radius: 6px; background: transparent; color: #999;
+        font: inherit; font-size: 13px; cursor: pointer; transition: 0.2s;
     }
+    .tab:hover { color: #fff; }
+    .tab.active { background: #eee; color: #111; font-weight: 600; }
+    .tab .n { margin-left: 6px; opacity: 0.6; font-size: 11px; }
 
-    .admin-header p { color: #999; font-size: 14px; margin: 0; }
-
-    .comment-list { display: flex; flex-direction: column; gap: 14px; }
-
-    .comment-card {
-        background: #1b1b1b;
-        border: 1px solid #303030;
-        border-radius: 11px;
-        padding: 20px 22px;
+    .tools { display: flex; align-items: center; gap: 10px; }
+    .tools input {
+        width: 260px; max-width: 100%; padding: 10px 13px; background: #1b1b1b; color: #eee;
+        border: 1px solid #353535; border-radius: 7px; font: inherit; font-size: 13px; outline: none;
     }
+    .tools input:focus { border-color: #888; }
+    .tools span { color: #777; font-size: 12px; white-space: nowrap; }
 
-    .comment-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-bottom: 10px;
+    /* LIST + TABLE */
+    .panel { background: #1b1b1b; border: 1px solid #303030; border-radius: 11px; overflow: hidden; }
+    .wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 13px 16px; text-align: left; font-size: 13px; border-bottom: 1px solid #292929; }
+    th { background: #202020; color: #888; font-size: 12px; font-weight: 600; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #222; }
+    td.act { text-align: right; white-space: nowrap; }
+    td.act .btn { margin-left: 6px; }
+    th.r { text-align: right; }
+    .strong { color: #fff; font-weight: 600; }
+    .muted { color: #888; }
+
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; border: 1px solid #404040; background: #292929; color: #bbb; }
+    .pill.admin { background: #1f2a3a; border-color: #30496b; color: #8ab4e0; }
+    .pill.ban { background: #3a1f1f; border-color: #6b3030; color: #e08a8a; }
+    .pill.ok { background: #1f3a26; border-color: #306b3d; color: #8ae0a0; }
+
+    .comment { padding: 18px 20px; border-bottom: 1px solid #292929; }
+    .comment:last-child { border-bottom: 0; }
+    .comment:hover { background: #222; }
+    .c-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .c-text { color: #ccc; font-size: 13px; line-height: 1.7; margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .c-act { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .empty { color: #777; font-size: 13px; padding: 40px 20px; text-align: center; }
+
+    /* MODAL + TOAST */
+    .modal { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal[hidden] { display: none; }
+    .dialog { width: 100%; max-width: 400px; background: #1b1b1b; border: 1px solid #404040; border-radius: 12px; padding: 24px; }
+    .dialog h3 { margin: 0 0 8px; color: #fff; font-size: 17px; }
+    .dialog p { margin: 0 0 20px; color: #999; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+    .m-input { width: 100%; margin: -6px 0 18px; padding: 10px 12px; background: #151515; color: #eee; border: 1px solid #404040; border-radius: 7px; font: inherit; font-size: 13px; outline: none; }
+    .m-input:focus { border-color: #888; }
+    .dialog .row { display: flex; gap: 8px; justify-content: flex-end; }
+
+    .toast {
+        position: fixed; right: 20px; bottom: 20px; z-index: 10000; max-width: 340px;
+        padding: 12px 16px; border-radius: 8px; font-size: 13px; background: #1f3a26; border: 1px solid #306b3d; color: #b6f0c4;
+        opacity: 0; transform: translateY(10px); pointer-events: none; transition: 0.25s;
     }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: #3a1f1f; border-color: #6b3030; color: #f0b0b0; }
 
-    .comment-user { color: #fff; font-weight: 600; font-size: 14px; }
+    .btn:focus-visible, .tab:focus-visible { outline: 2px solid #888; outline-offset: 2px; }
 
-    .badge {
-        display: inline-block;
-        margin-left: 8px;
-        padding: 2px 8px;
-        background: #3a1f1f;
-        border: 1px solid #6b3030;
-        color: #e08a8a;
-        border-radius: 5px;
-        font-size: 11px;
-        font-weight: 600;
+    @media (max-width: 900px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 560px) {
+        .admin { padding: 22px 14px 60px; }
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .tabs { width: 100%; }
+        .tab { flex: 1; padding: 8px 6px; }
+        .tools, .tools input { width: 100%; }
     }
-
-    .comment-meta { color: #777; font-size: 12px; }
-
-    .comment-text {
-        color: #ccc;
-        font-size: 13px;
-        line-height: 1.7;
-        margin: 0 0 16px;
-        white-space: pre-wrap;
-        word-break: break-word;
-    }
-
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-    .actions button {
-        padding: 10px 16px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        font-family: inherit;
-        cursor: pointer;
-        transition: 0.2s;
-        border: 1px solid #404040;
-        background: #292929;
-        color: #eee;
-    }
-
-    .actions button:hover { background: #353535; border-color: #666; }
-
-    .actions .danger { background: #3a1f1f; border-color: #6b3030; color: #f0a0a0; }
-    .actions .danger:hover { background: #4a2626; border-color: #8a4040; }
-
-    .empty { color: #777; font-size: 13px; padding: 30px; text-align: center; }
-
-    #adminMessage { color: #e08a8a; font-size: 13px; margin-bottom: 15px; }
-
-    @media (max-width: 768px) {
-        .admin-container { padding: 25px 15px; }
-        .actions button { flex: 1; }
-    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="admin-container">
+<div class="admin">
 
-    <div class="admin-header">
-        <h1>Admin panel</h1>
-        <p>Review comments, delete them, or ban users.</p>
+    <div class="head">
+        <div>
+            <h1>Admin panel</h1>
+            <p>Manage comments, users and products.</p>
+        </div>
+        <button class="btn" id="refresh" type="button">Refresh data</button>
     </div>
 
-    <div id="adminMessage"></div>
-    <div class="comment-list" id="commentList"></div>
+    <section class="stats" id="stats"></section>
+
+    <div class="bar">
+        <div class="tabs" id="tabs">
+            <button class="tab active" type="button" data-tab="comments">Comments<span class="n" id="n-comments"></span></button>
+            <button class="tab" type="button" data-tab="users">Users<span class="n" id="n-users"></span></button>
+            <button class="tab" type="button" data-tab="products">Products<span class="n" id="n-products"></span></button>
+        </div>
+
+        <div class="tools">
+            <input id="search" type="search" placeholder="Search..." autocomplete="off" aria-label="Search">
+            <span id="count"></span>
+        </div>
+    </div>
+
+    <div class="panel" id="view"><div class="empty">Loading...</div></div>
 
 </div>
+
+<div class="modal" id="modal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="m-title">
+        <h3 id="m-title"></h3>
+        <p id="m-text"></p>
+        <input class="m-input" id="m-input" type="text" autocomplete="off" hidden>
+        <div class="row">
+            <button class="btn" id="m-cancel" type="button">Cancel</button>
+            <button class="btn" id="m-ok" type="button"></button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    const list = document.getElementById("commentList");
-    const messageBox = document.getElementById("adminMessage");
+    const ME = {{ (me.username if me else "")|tojson }};
+    const state = { tab: "comments", comments: [], users: [], products: [], query: "" };
 
-    function showMessage(text) {
-        messageBox.textContent = text || "";
+    const view = document.getElementById("view");
+    const searchInput = document.getElementById("search");
+    const countBox = document.getElementById("count");
+
+    /* ---------- helpers ---------- */
+
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+    }
+
+    function button(label, className, onClick) {
+        const node = el("button", "btn small " + (className || ""), label);
+        node.type = "button";
+        node.addEventListener("click", onClick);
+        return node;
+    }
+
+    function fmtDate(value) {
+        const d = new Date(value);
+        return isNaN(d) ? "" : d.toLocaleString();
+    }
+
+    function fmtSize(bytes) {
+        return bytes ? (bytes / 1048576).toFixed(1) + " MB" : "-";
     }
 
     async function api(url, options) {
@@ -140,107 +206,315 @@
         return data;
     }
 
-    function formatDate(value) {
-        const date = new Date(value);
-        return isNaN(date) ? "" : date.toLocaleString();
+    let toastTimer;
+    function toast(message, isError) {
+        const box = document.getElementById("toast");
+        box.textContent = message;
+        box.className = "toast show" + (isError ? " error" : "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.remove("show"), 3200);
     }
 
-    function makeButton(label, className, onClick) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = label;
-        if (className) button.className = className;
-        button.addEventListener("click", onClick);
-        return button;
-    }
+    function confirmBox(title, text, okLabel, danger, requireText) {
+        return new Promise(resolve => {
+            const modal = document.getElementById("modal");
+            const ok = document.getElementById("m-ok");
+            const cancel = document.getElementById("m-cancel");
+            const input = document.getElementById("m-input");
 
-    function renderComment(item) {
-        const card = document.createElement("div");
-        card.className = "comment-card";
+            document.getElementById("m-title").textContent = title;
+            document.getElementById("m-text").textContent = text;
+            ok.textContent = okLabel;
+            ok.className = "btn " + (danger ? "danger" : "primary");
 
-        const top = document.createElement("div");
-        top.className = "comment-top";
+            input.hidden = !requireText;
+            input.value = "";
+            input.placeholder = requireText ? "Type " + requireText + " to confirm" : "";
+            ok.disabled = !!requireText;
 
-        const user = document.createElement("div");
-        user.className = "comment-user";
-        user.textContent = item.username;
+            modal.hidden = false;
+            (requireText ? input : ok).focus();
 
-        if (item.user_banned) {
-            const badge = document.createElement("span");
-            badge.className = "badge";
-            badge.textContent = "Banned";
-            user.appendChild(badge);
-        }
-
-        const meta = document.createElement("div");
-        meta.className = "comment-meta";
-        meta.textContent = item.product_name + " · " + formatDate(item.created_at);
-
-        top.appendChild(user);
-        top.appendChild(meta);
-
-        const text = document.createElement("p");
-        text.className = "comment-text";
-        text.textContent = item.comment;
-
-        const actions = document.createElement("div");
-        actions.className = "actions";
-
-        actions.appendChild(makeButton("Delete comment", "", async function () {
-            if (!confirm("Delete this comment?")) return;
-            try {
-                showMessage("");
-                await api("/api/admin/comments/" + item.id, { method: "DELETE" });
-                card.remove();
-            } catch (error) {
-                showMessage(error.message);
+            function close(result) {
+                modal.hidden = true;
+                ok.onclick = cancel.onclick = modal.onclick = input.oninput = input.onkeydown = null;
+                document.removeEventListener("keydown", onKey);
+                resolve(result);
             }
-        }));
 
-        const banLabel = item.user_banned ? "Unban " + item.username : "Ban " + item.username;
-        actions.appendChild(makeButton(banLabel, item.user_banned ? "" : "danger", async function () {
-            const ban = !item.user_banned;
-            if (!confirm((ban ? "Ban " : "Unban ") + item.username + "?")) return;
-            try {
-                showMessage("");
-                await api("/api/admin/ban", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ username: item.username, banned: ban })
-                });
-                loadComments();
-            } catch (error) {
-                showMessage(error.message);
-            }
-        }));
+            function onKey(event) { if (event.key === "Escape") close(false); }
 
-        card.appendChild(top);
-        card.appendChild(text);
-        card.appendChild(actions);
-        return card;
+            input.oninput = () => { ok.disabled = input.value !== requireText; };
+            input.onkeydown = event => { if (event.key === "Enter" && !ok.disabled) close(true); };
+            ok.onclick = () => close(true);
+            cancel.onclick = () => close(false);
+            modal.onclick = event => { if (event.target === modal) close(false); };
+            document.addEventListener("keydown", onKey);
+        });
     }
 
-    async function loadComments() {
+    /* ---------- actions ---------- */
+
+    async function run(task, successMessage) {
         try {
-            const data = await api("/api/admin/comments");
-            list.innerHTML = "";
-
-            if (!data.comments.length) {
-                const empty = document.createElement("div");
-                empty.className = "empty";
-                empty.textContent = "No comments yet.";
-                list.appendChild(empty);
-                return;
-            }
-
-            data.comments.forEach(function (item) {
-                list.appendChild(renderComment(item));
-            });
+            await task();
+            toast(successMessage);
         } catch (error) {
-            showMessage(error.message);
+            toast(error.message, true);
         }
     }
 
-    loadComments();
+    async function deleteComment(item) {
+        if (!await confirmBox("Delete comment", "Delete this comment by " + item.username + "?", "Delete", true)) return;
+
+        await run(async () => {
+            await api("/api/admin/comments/" + item.id, { method: "DELETE" });
+            await loadAll();
+        }, "Comment deleted.");
+    }
+
+    async function toggleBan(username, banned) {
+        const ban = !banned;
+        const title = ban ? "Ban user" : "Unban user";
+        const text = ban
+            ? username + " will be logged out and cannot log in again."
+            : username + " will be able to log in again.";
+
+        if (!await confirmBox(title, text, ban ? "Ban" : "Unban", ban)) return;
+
+        await run(async () => {
+            await api("/api/admin/ban", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: username, banned: ban })
+            });
+            await loadAll();
+        }, ban ? username + " banned." : username + " unbanned.");
+    }
+
+    async function changeRole(username, makeAdmin) {
+        const text = makeAdmin
+            ? username + " will get full access to this panel, including deleting users and products."
+            : username + " will lose access to this panel.";
+        const label = makeAdmin ? "Make admin" : "Remove admin";
+
+        if (!await confirmBox(label, text, label, !makeAdmin)) return;
+
+        await run(async () => {
+            await api("/api/admin/role", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: username, is_admin: makeAdmin })
+            });
+            await loadAll();
+        }, makeAdmin ? username + " is now an admin." : username + " is no longer an admin.");
+    }
+
+    async function deleteUser(username) {
+        const text = "This permanently deletes " + username + ", all their products with files, their comments and reactions. It cannot be undone.";
+
+        if (!await confirmBox("Delete user forever", text, "Delete forever", true, username)) return;
+
+        await run(async () => {
+            await api("/api/admin/users/delete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: username })
+            });
+            await loadAll();
+        }, username + " deleted.");
+    }
+
+    async function deleteProduct(item) {
+        if (!await confirmBox("Delete product", "Delete \"" + item.name + "\" with its files, comments and reactions? This cannot be undone.", "Delete product", true)) return;
+
+        await run(async () => {
+            await api("/api/admin/products/" + item.id, { method: "DELETE" });
+            await loadAll();
+        }, "Product deleted.");
+    }
+
+    /* ---------- rendering ---------- */
+
+    function bannedSet() {
+        return new Set(state.users.filter(u => u.is_banned).map(u => u.username));
+    }
+
+    function renderStats(data) {
+        const box = document.getElementById("stats");
+        box.replaceChildren();
+
+        [
+            ["Users", data.users], ["Banned", data.banned, true], ["Products", data.products],
+            ["Comments", data.comments], ["Views", data.views], ["Downloads", data.downloads]
+        ].forEach(([label, value, warn]) => {
+            const card = el("div", "stat" + (warn && value ? " warn" : ""));
+            card.appendChild(el("div", "num", value ?? "-"));
+            card.appendChild(el("div", "lbl", label));
+            box.appendChild(card);
+        });
+    }
+
+    function renderComments(items) {
+        const banned = bannedSet();
+        const frag = document.createDocumentFragment();
+
+        items.forEach(item => {
+            const isBanned = banned.has(item.username);
+            const row = el("div", "comment");
+            const top = el("div", "c-top");
+
+            const who = el("div");
+            who.appendChild(el("span", "strong", item.username));
+            if (isBanned) { who.appendChild(document.createTextNode(" ")); who.appendChild(el("span", "pill ban", "Banned")); }
+
+            top.appendChild(who);
+            top.appendChild(el("div", "muted", item.product_name + " - " + fmtDate(item.created_at)));
+
+            const actions = el("div", "c-act");
+            actions.appendChild(button("Delete comment", "", () => deleteComment(item)));
+            actions.appendChild(button(isBanned ? "Unban " + item.username : "Ban " + item.username, isBanned ? "" : "danger", () => toggleBan(item.username, isBanned)));
+
+            row.append(top, el("p", "c-text", item.comment), actions);
+            frag.appendChild(row);
+        });
+
+        return frag;
+    }
+
+    function table(headers, rows) {
+        const wrap = el("div", "wrap");
+        const tbl = el("table");
+        const head = el("tr");
+
+        headers.forEach(h => head.appendChild(el("th", h === "Actions" ? "r" : "", h)));
+        tbl.appendChild(el("thead")).appendChild(head);
+
+        const body = el("tbody");
+        rows.forEach(r => body.appendChild(r));
+        tbl.appendChild(body);
+        wrap.appendChild(tbl);
+
+        return wrap;
+    }
+
+    function cell(content, className) {
+        const td = el("td", className);
+        if (content instanceof Node) td.appendChild(content); else td.textContent = content;
+        return td;
+    }
+
+    function renderUsers(items) {
+        const rows = items.map(u => {
+            const tr = el("tr");
+            const status = el("span", "pill " + (u.is_banned ? "ban" : "ok"), u.is_banned ? "Banned" : "Active");
+            const role = el("span", "pill " + (u.is_admin ? "admin" : ""), u.is_admin ? "Admin" : "User");
+
+            const act = el("td", "act");
+            if (u.username === ME) {
+                act.appendChild(el("span", "muted", "You"));
+            } else if (u.is_admin) {
+                act.appendChild(button("Remove admin", "danger", () => changeRole(u.username, false)));
+            } else {
+                act.appendChild(button("Make admin", "", () => changeRole(u.username, true)));
+                act.appendChild(button(u.is_banned ? "Unban" : "Ban", u.is_banned ? "" : "danger", () => toggleBan(u.username, u.is_banned)));
+                act.appendChild(button("Delete", "danger", () => deleteUser(u.username)));
+            }
+
+            tr.append(cell(u.username, "strong"), cell(u.email || "-", "muted"), cell(role), cell(status), act);
+            return tr;
+        });
+
+        return table(["Username", "Email", "Role", "Status", "Actions"], rows);
+    }
+
+    function renderProducts(items) {
+        const rows = items.map(p => {
+            const tr = el("tr");
+            const act = el("td", "act");
+
+            const open = el("a", "btn small", "View");
+            open.href = "/product/" + p.id;
+            open.target = "_blank";
+            open.rel = "noopener";
+
+            act.append(open, button("Delete", "danger", () => deleteProduct(p)));
+            tr.append(cell(p.name, "strong"), cell(el("span", "pill", p.category || "Other")), cell(p.uploaded_by || "-", "muted"), cell(fmtSize(p.file_size), "muted"), cell(fmtDate(p.created_at), "muted"), act);
+            return tr;
+        });
+
+        return table(["Product", "Category", "Uploaded by", "Size", "Date", "Actions"], rows);
+    }
+
+    function filtered() {
+        const q = state.query.trim().toLowerCase();
+        const list = state[state.tab];
+        if (!q) return list;
+
+        const keys = {
+            comments: ["username", "comment", "product_name"],
+            users: ["username", "email"],
+            products: ["name", "category", "uploaded_by"]
+        }[state.tab];
+
+        return list.filter(item => keys.some(k => String(item[k] || "").toLowerCase().includes(q)));
+    }
+
+    function render() {
+        const items = filtered();
+        view.replaceChildren();
+        countBox.textContent = items.length + " / " + state[state.tab].length;
+
+        if (!items.length) {
+            view.appendChild(el("div", "empty", state.query ? "Nothing matches your search." : "Nothing here yet."));
+            return;
+        }
+
+        const renderer = { comments: renderComments, users: renderUsers, products: renderProducts }[state.tab];
+        view.appendChild(renderer(items));
+    }
+
+    /* ---------- loading ---------- */
+
+    async function loadAll() {
+        const jobs = [
+            api("/api/admin/stats").then(renderStats),
+            api("/api/admin/users").then(d => { state.users = d.users; }),
+            api("/api/admin/products").then(d => { state.products = d.products; }),
+            api("/api/admin/comments").then(d => { state.comments = d.comments; })
+        ];
+
+        const results = await Promise.allSettled(jobs);
+        const failed = results.find(r => r.status === "rejected");
+        if (failed) toast(failed.reason.message, true);
+
+        ["comments", "users", "products"].forEach(k => {
+            document.getElementById("n-" + k).textContent = state[k].length;
+        });
+
+        render();
+    }
+
+    /* ---------- events ---------- */
+
+    document.getElementById("tabs").addEventListener("click", event => {
+        const tab = event.target.closest(".tab");
+        if (!tab) return;
+
+        state.tab = tab.dataset.tab;
+        document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
+        render();
+    });
+
+    searchInput.addEventListener("input", () => { state.query = searchInput.value; render(); });
+
+    document.getElementById("refresh").addEventListener("click", async function () {
+        this.disabled = true;
+        await loadAll();
+        this.disabled = false;
+        toast("Data refreshed.");
+    });
+
+    loadAll();
 </script>
 {% endblock %}

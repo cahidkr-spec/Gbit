@@ -48,15 +48,14 @@
 
             <a class="upload-btn" href="{{ url_for('upload') }}">{{ t('nav_upload') }}</a>
 
-            {% if me %}
-                <a class="user-link" href="{{ url_for('account') }}" title="{{ t('nav_account') }}">
-                    {% if avatar_url %}<img class="user-avatar" src="{{ avatar_url }}" alt="">{% endif %}
-                    <span>{{ me.display_name or me.username }}</span>
-                </a>
-                <button class="logout-btn" id="LogoutButon" type="button">{{ t('nav_logout') }}</button>
-            {% else %}
-                <a class="giris" href="{{ url_for('login') }}">{{ t('nav_login') }}</a>
-            {% endif %}
+{% if me %}
+    <a class="user-link" href="{{ url_for('account') }}" title="{{ t('nav_account') }}">
+        <span>{{ me.username }}</span>
+    </a>
+    <button class="logout-btn" id="LogoutButon" type="button">{{ t('nav_logout') }}</button>
+{% else %}
+    <a class="giris" href="{{ url_for('login') }}">{{ t('nav_login_register') }}</a>
+{% endif %}
         </div>
     </nav>
 

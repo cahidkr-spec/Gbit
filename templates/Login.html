@@ -4,9 +4,7 @@
 
 {% block head %}
 <style>
-    * {
-        box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
         margin: 0;
@@ -34,41 +32,15 @@
     }
 
     @keyframes appear {
-        from {
-            opacity: 0;
-            transform: translateY(10px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 
-    .auth-box h2 {
-        margin: 0 0 6px;
-        color: #fff;
-        font-size: 24px;
-        font-weight: 700;
-        letter-spacing: -0.5px;
-    }
+    .auth-box h2 { margin: 0 0 6px; color: #fff; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+    .auth-box .subtitle { margin: 0 0 24px; color: #999; font-size: 13px; line-height: 1.6; }
 
-    .auth-box .subtitle {
-        margin: 0 0 24px;
-        color: #999;
-        font-size: 13px;
-    }
-
-    .form-group {
-        margin-bottom: 16px;
-    }
-
-    .form-group label {
-        display: block;
-        margin-bottom: 6px;
-        color: #bbb;
-        font-size: 12px;
-        font-weight: 600;
-    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 6px; color: #bbb; font-size: 12px; font-weight: 600; }
 
     .form-group input {
         width: 100%;
@@ -82,18 +54,11 @@
         transition: 0.2s;
     }
 
-    .form-group input:hover {
-        border-color: #555;
-    }
+    .form-group input:hover { border-color: #555; }
+    .form-group input:focus { border-color: #888; background: #1a1a1a; }
+    .form-group input::placeholder { color: #666; }
 
-    .form-group input:focus {
-        border-color: #888;
-        background: #1a1a1a;
-    }
-
-    .form-group input::placeholder {
-        color: #666;
-    }
+    .code-input { text-align: center; font-size: 26px !important; letter-spacing: 10px; font-weight: 700; padding: 14px !important; }
 
     .auth-btn {
         width: 100%;
@@ -109,21 +74,42 @@
         transition: 0.2s;
     }
 
-    .auth-btn:hover {
-        background: #ccc;
-    }
+    .auth-btn:hover { background: #ccc; }
+    .auth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .auth-btn:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
-
-    .toggle-text {
-        margin-top: 20px;
-        text-align: center;
-        color: #888;
+    .link-btn {
+        display: block;
+        width: 100%;
+        margin-top: 10px;
+        padding: 10px;
+        background: transparent;
+        border: 0;
+        color: #aaa;
+        font: inherit;
         font-size: 13px;
+        cursor: pointer;
     }
+
+    .link-btn:hover:not(:disabled) { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+    .link-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .msg { min-height: 20px; margin: 0 0 8px; font-size: 13px; color: #9be3b0; }
+    .msg.error { color: #f0a0a0; }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0 16px;
+        color: #666;
+        font-size: 12px;
+    }
+
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #303030; }
+
+    .google-wrap { display: flex; justify-content: center; min-height: 44px; }
+
+    .toggle-text { margin-top: 20px; text-align: center; color: #888; font-size: 13px; }
 
     .toggle-text span {
         color: #eee;
@@ -133,22 +119,18 @@
         text-underline-offset: 3px;
     }
 
-    .toggle-text span:hover {
-        color: #fff;
+    .toggle-text span:hover { color: #fff; }
+
+    .auth-footer { margin-top: 30px; text-align: center; color: #666; font-size: 11px; }
+    .auth-tagline { text-align: center; color: #777; font-size: 12px; margin-bottom: 20px; }
+
+    @media (max-width: 480px) {
+        .auth-box { padding: 26px 20px; }
+        .code-input { letter-spacing: 6px; }
     }
 
-    .auth-footer {
-        margin-top: 30px;
-        text-align: center;
-        color: #666;
-        font-size: 11px;
-    }
-
-    .auth-tagline {
-        text-align: center;
-        color: #777;
-        font-size: 12px;
-        margin-bottom: 20px;
+    @media (prefers-reduced-motion: reduce) {
+        .auth-box { animation: none; }
     }
 </style>
 {% endblock %}
@@ -161,57 +143,65 @@
 
         <p class="auth-tagline">{{ t('auth_tagline') }}</p>
 
-        <h2 id="title">{{ t('auth_register') }}</h2>
-        <p class="subtitle" id="subtitle">{{ t('auth_register_sub') }}</p>
+        <!-- STEP 1: username / email / password -->
+        <div id="credStep">
 
-        <div class="form-group" id="nameGroup">
-            <label for="name">{{ t('auth_username') }}</label>
-            <input
-                type="text"
-                id="name"
-                placeholder="{{ t('auth_name_ph') }}"
-                autocomplete="username"
-            >
+            <h2 id="title">{{ t('auth_register') }}</h2>
+            <p class="subtitle" id="subtitle">{{ t('auth_register_sub') }}</p>
+
+            <div class="form-group" id="nameGroup">
+                <label for="name">{{ t('auth_username') }}</label>
+                <input type="text" id="name" placeholder="{{ t('auth_name_ph') }}" autocomplete="username">
+            </div>
+
+            <div class="form-group" id="emailGroup">
+                <label for="email">{{ t('auth_email') }}</label>
+                <input type="email" id="email" placeholder="{{ t('auth_email_ph') }}" autocomplete="email">
+            </div>
+
+            <div class="form-group">
+                <label for="password">{{ t('auth_password') }}</label>
+                <input type="password" id="password" placeholder="{{ t('auth_password_ph') }}" autocomplete="new-password">
+            </div>
+
+            <div class="form-group" id="confirmGroup">
+                <label for="confirmPassword">{{ t('auth_confirm') }}</label>
+                <input type="password" id="confirmPassword" placeholder="{{ t('auth_confirm_ph') }}" autocomplete="new-password">
+            </div>
+
+            <button class="auth-btn" id="actionBtn" type="button">{{ t('auth_register') }}</button>
+
+            {% if google_client_id %}
+            <div class="divider">{{ t('or_divider') }}</div>
+            <div class="google-wrap" id="googleBtn"></div>
+            {% endif %}
+
+            <p class="toggle-text" id="toggleText">
+                {{ t('auth_have_account') }}
+                <span id="toggleAction" tabindex="0" role="button">{{ t('nav_login') }}</span>
+            </p>
+
         </div>
 
-        <div class="form-group" id="emailGroup">
-            <label for="email">{{ t('auth_email') }}</label>
-            <input
-                type="email"
-                id="email"
-                placeholder="{{ t('auth_email_ph') }}"
-                autocomplete="email"
-            >
+        <!-- STEP 2: emailed security code -->
+        <div id="codeStep" hidden>
+
+            <h2>{{ t('code_title') }}</h2>
+            <p class="subtitle" id="codeSub"></p>
+
+            <div class="form-group">
+                <label for="codeInput">{{ t('code_label') }}</label>
+                <input type="text" id="codeInput" class="code-input" inputmode="numeric"
+                       autocomplete="one-time-code" maxlength="6" placeholder="------">
+            </div>
+
+            <p class="msg" id="codeMsg" role="status" aria-live="polite"></p>
+
+            <button class="auth-btn" id="verifyBtn" type="button">{{ t('code_verify') }}</button>
+            <button class="link-btn" id="resendBtn" type="button">{{ t('code_resend') }}</button>
+            <button class="link-btn" id="backBtn" type="button">{{ t('code_back') }}</button>
+
         </div>
-
-        <div class="form-group">
-            <label for="password">{{ t('auth_password') }}</label>
-            <input
-                type="password"
-                id="password"
-                placeholder="{{ t('auth_password_ph') }}"
-                autocomplete="new-password"
-            >
-        </div>
-
-        <div class="form-group" id="confirmGroup">
-            <label for="confirmPassword">{{ t('auth_confirm') }}</label>
-            <input
-                type="password"
-                id="confirmPassword"
-                placeholder="{{ t('auth_confirm_ph') }}"
-                autocomplete="new-password"
-            >
-        </div>
-
-        <button class="auth-btn" id="actionBtn" type="button">
-            {{ t('auth_register') }}
-        </button>
-
-        <p class="toggle-text" id="toggleText">
-            {{ t('auth_have_account') }}
-            <span id="toggleAction" tabindex="0" role="button">{{ t('nav_login') }}</span>
-        </p>
 
         <div class="auth-footer">
             &copy; 2026 Gbit. {{ t('rights') }}
@@ -240,12 +230,21 @@
         "wait": t('js_wait'),
         "login_failed": t('js_login_failed'),
         "reg_failed": t('js_reg_failed'),
-        "login_ok": t('msg_login_ok'),
-        "reg_ok": t('msg_reg_ok'),
-        "connect_err": t('js_connect_err')
+        "connect_err": t('js_connect_err'),
+        "code_len": t('js_code_len'),
+        "code_sub": t('code_sub'),
+        "resend": t('code_resend'),
+        "resend_in": t('code_resend_in'),
+        "google_failed": t('msg_google_failed'),
+        "google_client_id": google_client_id|default(''),
+        "lang": current_lang
     }|tojson }};
 </script>
 
 <script src="{{ url_for('static', filename='Js.js') }}"></script>
+
+{% if google_client_id %}
+<script src="https://accounts.google.com/gsi/client" async defer onload="initGoogle()"></script>
+{% endif %}
 
 {% endblock %}
