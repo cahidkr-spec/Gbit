@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}Gbit{% endblock %}</title>
+    <title>{% block title %}Gbit - Free Software, Apps and Games{% endblock %}</title>
 
-    <meta name="description" content="{% block description %}Gbit - free software, apps and games downloads.{% endblock %}">
+    <meta name="description" content="{% block description %}Download free software, apps and games on Gbit. Discover useful tools, choose your platform and get ZIP downloads. Share your own projects too.{% endblock %}">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://gbit-1.onrender.com{{ request.path }}">
 
@@ -48,14 +48,14 @@
 
             <a class="upload-btn" href="{{ url_for('upload') }}">{{ t('nav_upload') }}</a>
 
-{% if me %}
-    <a class="user-link" href="{{ url_for('account') }}" title="{{ t('nav_account') }}">
-        <span>{{ me.username }}</span>
-    </a>
-    <button class="logout-btn" id="LogoutButon" type="button">{{ t('nav_logout') }}</button>
-{% else %}
-    <a class="giris" href="{{ url_for('login') }}">{{ t('nav_login_register') }}</a>
-{% endif %}
+            {% if me %}
+                <a class="user-link" href="{{ url_for('account') }}" title="{{ t('nav_account') }}">
+                    <span>{{ me.username }}</span>
+                </a>
+                <button class="logout-btn" id="LogoutButon" type="button">{{ t('nav_logout') }}</button>
+            {% else %}
+                <a class="giris" href="{{ url_for('login') }}">{{ t('nav_login_register') }}</a>
+            {% endif %}
         </div>
     </nav>
 
