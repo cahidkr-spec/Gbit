@@ -1,5 +1,16 @@
 <!DOCTYPE html>
 <html lang="{{ current_lang }}">
+    {% if request.path == '/' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Gbit",
+  "alternateName": "Gbit Downloads",
+  "url": "https://gbit-1.onrender.com/"
+}
+</script>
+{% endif %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
