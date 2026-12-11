@@ -31,9 +31,10 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='Css.css') }}">
 
-    <link rel="icon"
-          href="{{ url_for('static', filename='LOGO.png') }}"
-          type="image/png">
+<link rel="icon" type="image/png" sizes="192x192"
+      href="{{ url_for('static', filename='LOGO.png') }}">
+<link rel="apple-touch-icon"
+      href="{{ url_for('static', filename='LOGO.png') }}">
 
     {% block head %}{% endblock %}
 </head>
